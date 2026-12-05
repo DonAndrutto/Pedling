@@ -360,6 +360,10 @@ async function switchTab(tab, opts = {}) {
   }
   if (request !== latestVolumeRequest) return false;
   clearVolumeError();
+  // A subsequent choice in the reader supersedes an incoming catalogue link.
+  if (linkedText() && location.hash.slice(1) !== opts.bid) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
   if (!opts.skipRemember) rememberPosition();
   restoringPosition = false;
   closeCollectionMenu();
@@ -526,7 +530,12 @@ function jumpToIndex(i) {
 }
 
 async function jumpToSource(tab, bid, query = '') {
-  if (!await switchTab(tab, {keepScroll:true})) return false;
+  if (!await switchTab(tab, {keepScroll:true, bid})) return false;
+  positionAtSource(bid, query);
+  return false;
+}
+
+function positionAtSource(bid, query = '') {
   cancelPark();
   clearSearchHighlight();
   closeSearch();
@@ -543,9 +552,14 @@ async function jumpToSource(tab, bid, query = '') {
     const match = query ? findSearchRange(block, query) : null;
     if (match && CSS.highlights) CSS.highlights.set('search-match', new Highlight(match));
     const anchor = match && characterRange(match.startContainer, match.startOffset);
-    holdReadingPosition({block, range:anchor, top:readerLine()}, () => queueIndexLocationUpdate(true));
+    holdReadingPosition({block, range:anchor, top:readerLine()}, () => {
+      if (location.hash.slice(1) === bid) {
+        block.tabIndex = -1;
+        block.focus({preventScroll:true});
+      }
+      queueIndexLocationUpdate(true);
+    });
   });
-  return false;
 }
 
 // Short, cancellable positioning work. Long jumps never animate through a volume.
@@ -2411,7 +2425,33 @@ function welcomeGo(section) {
 window.addEventListener('popstate',   () => closeIntro(false));
 window.addEventListener('hashchange', () => closeIntro(false));
 
+function linkedText() {
+  const bid = location.hash.slice(1);
+  const tab = bid.split('-')[0];
+  const volume = volumeById.get(tab);
+  return volume?.index.some(entry => entry.bid === bid) ? {tab, bid} : null;
+}
+
+function openLinkedText(target) {
+  closeWelcome();
+  if (isSplitMode()) return jumpSplitPaneToBlock(splitState.activePane, target.tab, target.bid);
+  if (state.activeTab !== target.tab) return jumpToSource(target.tab, target.bid);
+  ++latestVolumeRequest;
+  clearVolumeError();
+  positionAtSource(target.bid);
+}
+
+window.addEventListener('hashchange', () => {
+  const target = linkedText();
+  if (readerReady && target) openLinkedText(target);
+});
+
 (async function init() {
+  const target = linkedText();
+  if (target) {
+    state.activeTab = target.tab;
+    state.hasEntered = true;
+  }
   setupVolumePickers();
   try { await loadVolume(state.activeTab); }
   catch { showVolumeError(state.activeTab, true); return; }
@@ -2454,7 +2494,9 @@ window.addEventListener('hashchange', () => closeIntro(false));
      is ours to raise; otherwise the loader raises it on its way out. */
   const resume = () => {
     readerReady = true;
-    restoreCollectionPosition();
+    const destination = linkedText();
+    if (destination) openLinkedText(destination);
+    else restoreCollectionPosition();
     if (window.__ykLoaderDone) openWelcome();
   };
   document.fonts.ready.then(() => requestAnimationFrame(resume));

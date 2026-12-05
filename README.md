@@ -4,6 +4,8 @@ Read the 32 numbered Tibetan volumes of the collected termas of Pema Lingpa. The
 
 ## Reading
 
+The [bilingual catalogue](https://donandrutto.github.io/Pedling/catalogue.html) lists the subjects of all 32 volumes and their 1,112 indexed titles. Expand a volume and select either language to open the text at its first folio. **Show English** controls the working translations of both subjects and titles and remembers your preference. The catalogue is included in the offline edition.
+
 Choose a volume by number, Tibetan letter and subject. Each subject comes from the volume’s opening catalogue, including the revelation site when the source names one. The **Index** and the split-screen selectors use the Tibetan title where the source supplies one. The index contains 1,112 sections, of which 1,038 are linked from the printed opening catalogues. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes.
 
 **Continuous text** joins a work across its printed folios. Running ornaments drop out of a continued passage, and portrait captions appear with their figures. A search can find a phrase that crosses a folio boundary. **Source folios** displays the original page divisions and opening marks. In this view, **Folio labels** can show the page number and original marginal text. Where the printed pagination differs from the PDF page number, the page number’s tooltip gives the printed value. The layout choice applies to scrolling, page turning and split screen.
@@ -16,7 +18,7 @@ Each physical page has a stable identifier. For example, `v15-p0441` points to P
 
 The importer reads the PDFs’ text layers. Several embedded font maps produce extra vowels or private-use characters when copied normally. The importer uses the source typefaces’ glyph mappings to recover the printed characters. Printed line wraps reflow on screen. Hand lettering embedded as pictures stays in its original script. Lettering with a clear position on a line appears in that line, and freestanding diagrams and other artwork appear with their source folio. Image-only lettering can be enlarged visually. Full-text search covers the Unicode text.
 
-The reading text for volume 028 comes from `028 Saa.pdf`. Its 746 pages have the same embedded text as the annotated review copy. Editorial annotations remain in the original PDFs for a later review. English catalogue titles and translations are future editions.
+The reading text for volume 028 comes from `028 Saa.pdf`. Its 746 pages have the same embedded text as the annotated review copy. Editorial annotations remain in the original PDFs for a later review.
 
 ## Rebuilding the edition
 
@@ -45,6 +47,8 @@ python tools/verify_corpus.py --sources /path/to/pdfs --extracted /tmp/pedling-p
 npm run build
 ```
 
-The verifier checks physical page order, index targets, catalogue links and artwork references. With the source PDFs and positioned extraction it also verifies source checksums and compares non-whitespace character counts for every page’s body and margins. Run `npm run build` after changing any shipped reader assets to regenerate the offline edition.
+The verifier checks physical page order, index targets, catalogue links and artwork references. With the source PDFs and positioned extraction it also verifies source checksums and compares non-whitespace character counts for every page’s body and margins.
+
+Edit English subjects and titles in `content/catalogue/en-v01.json` through `en-v32.json`. Each English title is keyed to its opening folio. Run `npm run build` to check coverage against the Tibetan index, verify the reader destinations and regenerate `catalogue.html` and the offline edition.
 
 Reader typography and controls derive from [DonAndrutto/Ewam at 6fe44c8](https://github.com/DonAndrutto/Ewam/tree/6fe44c8a5862103379443bae995e73b579e0efcf). Font notices accompany the bundled reader fonts in `assets/fonts/`.

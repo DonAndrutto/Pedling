@@ -39,7 +39,12 @@ function showVolumeError(tab, startup = false) {
   const bar = document.getElementById('volumeError');
   bar.hidden = false;
   bar.querySelector('span').textContent = 'Could not open ' + tabLabel(tab) + '. ';
-  bar.querySelector('button').onclick = () => startup ? location.reload() : switchTab(tab, {restore:true});
+  bar.querySelector('button').onclick = () => {
+    if (startup) return location.reload();
+    const target = linkedText();
+    if (target?.tab === tab) return openLinkedText(target);
+    return switchTab(tab, {restore:true});
+  };
 }
 function clearVolumeError() { document.getElementById('volumeError').hidden = true; }
 
@@ -149,6 +154,7 @@ function syncCollectionChrome() {
   button.dataset.tab = volume.id;
   button.classList.add('active');
   const title = volumeTitle(volume);
+  document.getElementById('catalogueLink').href = 'catalogue.html#' + volume.id;
   document.getElementById('volumeLabel').textContent = title;
   button.title = title;
   document.getElementById('collectionBtn').setAttribute('aria-label','Choose a volume · ' + title);

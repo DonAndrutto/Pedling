@@ -2251,7 +2251,9 @@
       if (e.key === 'Tab') e.preventDefault();
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); }
     });
-    if (__saved && __saved.hasEntered) finish();
+    // A text link is itself an entrance. The reader checks the actual index
+    // once its manifest is available and opens the welcome card for invalid IDs.
+    if ((__saved && __saved.hasEntered) || /^#v\d{2}-p\d{4}$/.test(location.hash)) finish();
     else loader.focus({preventScroll:true});
   })();
   </script>
@@ -2326,6 +2328,7 @@
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span data-i18n="tabIndex">Index</span>
       </button>
+      <a class="tab-btn catalogue-link" id="catalogueLink" href="catalogue.html">Catalogue</a>
       <span class="tab-indicator" id="tabIndicator"></span>
     </div>
   </nav>
@@ -2580,6 +2583,7 @@
       <select class="volume-select" id="welcomeVolume" aria-label="Volume to read"></select>
     </div>
     <div class="welcome-actions">
+      <a class="welcome-btn catalogue-link" href="catalogue.html">Browse the catalogue</a>
       <button type="button" class="welcome-btn" onclick="welcomeGo('about')" data-i18n="welcomeReadFull">Read the full introduction</button>
       <button type="button" class="welcome-btn" onclick="welcomeGo('howTo')" data-i18n="introHowTo">How to Use</button>
       <button type="button" class="welcome-btn is-primary" onclick="chooseWelcomeVolume()" data-i18n="welcomeProceed">Proceed to the Text</button>

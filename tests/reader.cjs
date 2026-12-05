@@ -45,7 +45,8 @@ async function main() {
     await page.locator('#btnPage').click();
     assert.equal(await page.locator('#btnPage').getAttribute('aria-pressed'), 'true');
     const old = await page.evaluate(() => [readingPage.section, readingPage.index]);
-    await page.keyboard.press('ArrowRight');
+    // A short final text can already be on the volume's last screen after reflow.
+    await page.keyboard.press(await page.locator('#btnNextPage').isDisabled() ? 'ArrowLeft' : 'ArrowRight');
     const turned = await page.evaluate(() => [readingPage.section, readingPage.index]);
     assert.notDeepEqual(turned,old);
     await page.setViewportSize({width:844,height:390});
@@ -94,6 +95,12 @@ async function main() {
     await ready();
     await page.locator('#readerSearch').fill(phrase);
     await page.waitForFunction(tab => searchResults.some(row => row.tab === tab), last.id, {timeout:120000});
+    await page.getByRole('link', {name:'Catalogue',exact:true}).click();
+    await page.getByRole('combobox', {name:'Volume'}).selectOption(last.id);
+    const offlineTitle = last.index[2].bid;
+    await page.locator('a[href="./#' + offlineTitle + '"] .english').click();
+    await page.waitForFunction(bid => readerReady && document.activeElement?.id === bid &&
+      state.activeTab === bid.slice(0,3), offlineTitle);
     assert.deepEqual(errors,[]);
     console.log('Verified entrance, 32-volume index, search, page navigation, rotation, theme, fullscreen, split panes, source folios, saved volume, and offline switching and search.');
   } finally {

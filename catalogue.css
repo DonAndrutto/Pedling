@@ -1,0 +1,67 @@
+:root {
+  --paper:#fdfbf7; --ink:#1c1917; --muted:#665e57; --accent:#8b0000;
+  --line:#ded8d0; --wash:#f6f1eb; --gutter:clamp(1rem,4vw,3rem);
+  background:var(--paper); color:var(--ink); color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --paper:#1c1917; --ink:#e7e5e4; --muted:#bcb6af; --accent:#ff9933;
+  --line:#49433f; --wash:#292524; color-scheme:dark;
+}
+* { box-sizing:border-box; }
+body { margin:0; font:1.15rem/1.5 'EB Garamond',Georgia,serif; }
+.wrap { width:min(100%,75rem); margin-inline:auto; padding-inline:var(--gutter); }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[lang="bo"] { font:400 1.125rem/1.95 Jomolhari,serif; overflow-wrap:anywhere; }
+.masthead { border-bottom:1px solid var(--line); }
+.masthead .wrap, .catalogue-heading, .catalogue-controls { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.masthead .wrap { min-height:3.75rem; }
+.brand { font-size:1.5rem; font-weight:600; color:var(--accent); text-decoration:none; }
+.reader-link, .catalogue-heading p, .catalogue-controls, footer { font:500 .86rem/1.6 Inter,sans-serif; }
+.reader-link { text-decoration-color:var(--line); text-underline-offset:.3em; }
+.reader-link span { margin-left:.2rem; }
+.catalogue-heading { align-items:baseline; padding-block:clamp(2.5rem,7vw,5rem) 1.25rem; flex-wrap:wrap; gap:.3rem 1rem; }
+h1 { margin:0; font:400 clamp(3.2rem,7vw,5.4rem)/1 'EB Garamond',Georgia,serif; letter-spacing:-.04em; }
+.catalogue-heading p { margin:0; color:var(--muted); }
+.catalogue-controls { display:none; position:sticky; top:0; z-index:1; padding-block:.75rem; background:var(--paper); border-block:1px solid var(--line); }
+.has-controls .catalogue-controls { display:flex; }
+.volume-picker, .english-toggle { display:inline-flex; align-items:center; gap:.55rem; min-height:2.5rem; }
+.volume-picker select { font:inherit; font-family:Inter,Jomolhari,sans-serif; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:5px; padding:.35rem .45rem; }
+.english-toggle { cursor:pointer; }
+.english-toggle input { width:1.1rem; height:1.1rem; margin:0; accent-color:var(--accent); }
+.volume { border-bottom:1px solid var(--line); scroll-margin-top:4.5rem; }
+.volume summary {
+  display:grid; grid-template-columns:4rem minmax(0,1fr) .55rem; align-items:baseline; gap:1.1rem;
+  padding:1.3rem .35rem 1.3rem 0; cursor:pointer; list-style:none;
+}
+.volume summary::-webkit-details-marker { display:none; }
+.volume summary::after { content:''; align-self:start; width:.45rem; height:.45rem; margin-top:.85rem; border:solid var(--accent); border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); }
+.volume[open] > summary::after { transform:rotate(45deg); }
+.volume-id { display:flex; align-items:baseline; gap:.5rem; font:500 .85rem/1.5 Inter,sans-serif; color:var(--accent); font-variant-numeric:tabular-nums; }
+.volume-id [lang="bo"] { font-size:1.36rem; }
+.parallel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:clamp(1rem,4vw,3rem); align-items:baseline; }
+.subject { font-size:1.32rem; line-height:1.35; }
+.subject [lang="bo"] { font-size:1.25rem; }
+.titles { list-style:none; margin:0 1.65rem 1.3rem 5.1rem; padding:0; }
+.titles li { border-top:1px solid var(--line); }
+.text-link { text-decoration:none; padding:.8rem 0; scroll-margin-top:4.5rem; }
+.text-link .english { color:var(--muted); }
+@media (hover:hover) {
+  .volume summary:hover, .text-link:hover, .text-link:hover .english, .reader-link:hover { color:var(--accent); }
+  .text-link:hover { background:var(--wash); }
+}
+.hide-english .english { display:none; }
+.hide-english .parallel { grid-template-columns:minmax(0,1fr); }
+footer { color:var(--muted); margin-block:2rem 4rem; font-weight:400; }
+@media (max-width:700px) {
+  .parallel { grid-template-columns:minmax(0,1fr); gap:.35rem; }
+  .volume summary { grid-template-columns:2.7rem minmax(0,1fr) .45rem; gap:.6rem; padding-block:1rem; }
+  .volume-id { gap:.3rem; }
+  .titles { margin-inline:1rem .8rem; }
+  .subject { font-size:1.18rem; }
+  .subject [lang="bo"] { font-size:1.15rem; }
+}
+@media (max-width:380px) {
+  .volume-picker { gap:.25rem; }
+  .catalogue-controls { font-size:.78rem; gap:.4rem; }
+}

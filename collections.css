@@ -54,6 +54,8 @@
 .collection-menu button { font-size:1rem; line-height:1.9; text-wrap:pretty; overflow-wrap:anywhere; }
 #currentVolumeBtn { flex:1 1 0; min-width:0; padding:.3rem .8rem; }
 #tabBar [data-tab="INDEX"] { flex:0 0 auto; padding-inline:clamp(.85rem,4vw,2.5rem); }
+.catalogue-link { text-decoration:none; }
+#catalogueLink { flex:0 0 auto; padding-inline:clamp(.65rem,2.5vw,1.6rem); }
 #volumeLabel { font:400 1.05rem/1.85 'Jomolhari',serif; overflow-wrap:anywhere; }
 @media (max-width:600px) {
   #volumeLabel { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }

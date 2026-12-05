@@ -46,12 +46,19 @@ self.onmessage = async ({data}) => {
   const {job, query, limit, volumes, layout} = data;
   currentJob = job;
   if (layout !== currentLayout) { byVolume.clear(); currentLayout = layout; }
-  let total = 0;
+  let total = 0, searched = 0;
   const headings = [], passages = [];
   try {
     for (let i = 0; i < volumes.length; i++) {
-      const groups = await indexVolume(volumes[i], layout);
+      let groups;
+      try { groups = await indexVolume(volumes[i], layout); }
+      catch {
+        if (currentJob !== job) return;
+        self.postMessage({job, progress:i + 1});
+        continue;
+      }
       if (currentJob !== job) return;
+      searched++;
       for (const group of groups) {
         const {positions, folded, text, tab, title} = group;
         let index = 0, at = folded.indexOf(query);
@@ -73,7 +80,7 @@ self.onmessage = async ({data}) => {
       }
       self.postMessage({job, progress:i + 1});
     }
-    self.postMessage({job, total, records:headings.concat(passages).slice(0, limit)});
+    self.postMessage({job, total, searched, records:headings.concat(passages).slice(0, limit)});
   } catch {
     if (currentJob === job) self.postMessage({job, error:true});
   }

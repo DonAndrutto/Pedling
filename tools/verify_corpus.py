@@ -65,6 +65,8 @@ def check_volume(volume, sources, extracted, assets):
         totals["inline"] += len(pictures)
         if "illustration" in block:
             pictures.append(block["illustration"])
+            if "folioSrc" in block["illustration"]:
+                assets.add(block["illustration"]["folioSrc"])
             totals["figures"] += 1
         for pic in pictures:
             require(pic["width"] > 0 and pic["height"] > 0, f"{bid}: invalid image dimensions")

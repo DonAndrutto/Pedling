@@ -2099,10 +2099,9 @@
     .karchak-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--radius-sm); }
     .source-blank { min-height:1em; content-visibility:visible; }
     .has-source-art { content-visibility:visible; }
-    /* Display-only background blending keeps every original bitmap pixel intact. */
-    .source-art { mix-blend-mode:multiply; height:auto; max-width:100%; }
-    [data-theme="dark"] .source-art { filter:invert(1); mix-blend-mode:screen; }
-    .inline-art { display:inline-block; vertical-align:baseline; }
+    .source-art { height:auto; max-width:100%; }
+    [data-theme="dark"] .source-art { filter:invert(1); }
+    .inline-art { display:inline-block; vertical-align:-.12em; }
     .standalone-art { display:block; margin:0 auto; }
     .index-volume { border-top:1px solid var(--border); }
     .index-volume summary { cursor:pointer; padding:0.85rem 0.5rem; color:var(--accent); font-family:'Inter',sans-serif; font-size:0.8rem; }
@@ -2269,6 +2268,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span class="intro-btn-label" data-i18n="introduction">Introduction</span>
         </button>
+        <a class="intro-btn catalogue-link" id="catalogueLink" href="catalogue.html" data-i18n="catalogue">Catalogue</a>
       </div>
 
       <div class="header-title-group">
@@ -2328,7 +2328,6 @@
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span data-i18n="tabIndex">Index</span>
       </button>
-      <a class="tab-btn catalogue-link" id="catalogueLink" href="catalogue.html">Catalogue</a>
       <span class="tab-indicator" id="tabIndicator"></span>
     </div>
   </nav>
@@ -2342,8 +2341,15 @@
 
   <div class="index-backdrop" id="indexBackdrop" onclick="toggleIndex()"></div>
   <div class="index-panel" id="indexPanel" inert>
-    <p id="offlineStatus" class="offline-status" role="status" aria-live="polite">Downloading all volumes for offline reading…</p>
-    <button type="button" id="offlineRetry" class="split-ctrl-btn" hidden>Retry offline download</button>
+    <section class="offline-downloads" aria-labelledby="offlineHeading">
+      <h2 id="offlineHeading">Offline reading</h2>
+      <p id="offlineStatus" role="status">Checking available downloads…</p>
+      <div class="offline-controls">
+        <select id="offlineVolume" class="volume-select" aria-label="Offline download" aria-describedby="offlineSize" disabled><option>Choose a download</option></select>
+        <button id="offlineSave" type="button" class="split-ctrl-btn" disabled>Download</button>
+      </div>
+      <p id="offlineSize"></p>
+    </section>
     <div class="index-inner" id="indexList">
       </div>
   </div>
@@ -2540,6 +2546,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
         <span class="intro-head-title" id="introHeadTitle" data-i18n="introduction">Introduction</span>
+        <a class="intro-catalogue" id="introCatalogueLink" href="catalogue.html" data-i18n="browseCatalogue">Browse the catalogue</a>
       </div>
 
       <div class="intro-scroll" id="introScroll">

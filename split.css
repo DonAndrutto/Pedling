@@ -586,11 +586,18 @@ body.fullscreen .split-workspace {
 .split-pane-body {
   flex: 1;
   min-height: 0;
+  container-type: size;
+  --pane-bottom-padding: 40px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 16px 18px 40px;
+  padding: 16px 18px var(--pane-bottom-padding);
   font-size: var(--reader-fs);
+}
+
+.split-pane-body .source-illustration img {
+  /* The pane's scrolling viewport includes the space reserved below its text. */
+  max-height: min(68vh, calc(100cqh + var(--pane-bottom-padding)));
 }
 
 .split-pane-body .section-block {
@@ -719,7 +726,8 @@ mark.split-hl.is-current {
     gap: 5px;
   }
   .split-pane-body {
-    padding: 12px 12px 32px;
+    --pane-bottom-padding: 32px;
+    padding: 12px 12px var(--pane-bottom-padding);
   }
   .split-ctrl-btn {
     padding: 0 8px;

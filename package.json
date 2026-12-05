@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node scripts/build-offline.cjs",
     "dev": "node tests/server.cjs",
-    "test": "node tests/reader.cjs && node tests/gestures.cjs && node tests/text-views.cjs && node tests/catalogue.cjs"
+    "test": "node tests/reader.cjs && node tests/gestures.cjs && node tests/text-views.cjs && node tests/catalogue.cjs && node tests/illustration-layout.cjs"
   },
   "devDependencies": { "playwright": "1.62.1" }
 }

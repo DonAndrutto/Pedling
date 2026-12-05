@@ -31,6 +31,8 @@ const UI_STRINGS = {
     langTrans: 'ENG',
 
     introduction: 'Introduction',
+    catalogue: 'Catalogue',
+    browseCatalogue: 'Browse the catalogue',
     introAbout: 'About the Text',
     introHowTo: 'How to Use',
     introExpand: 'Read more',
@@ -835,7 +837,9 @@ function renderSourceRuns(b, skip, caption = false) {
     if (run.image) {
       if (caption) return;
       const art = run.image;
-      const style = standalone || !Number.isFinite(run.emWidth) ? '' : ' style="width:' + run.emWidth + 'em"';
+      const inkHeight = 1.15 * (run.lines || 1);
+      const width = Math.min(Number.isFinite(run.emWidth) ? run.emWidth : Infinity, inkHeight * art.width / art.height);
+      const style = ' style="width:' + width + 'em"';
       html += '<a class="lettering-link" href="' + esc(art.src) + '" target="_blank" rel="noopener">' +
         '<img class="source-art ' + (standalone ? 'standalone-art' : 'inline-art') + '"' + style +
         ' src="' + esc(art.src) + '" width="' + Number(art.width) + '" height="' + Number(art.height) +
@@ -878,8 +882,9 @@ function renderSourceRuns(b, skip, caption = false) {
 }
 
 function illustrationLink(b) {
-  const {src, width, height} = b.illustration;
-  return '<a class="source-illustration" href="' + esc(src) + '" target="_blank" rel="noopener">' +
+  const {src, width, height, folioSrc} = b.illustration;
+  const label = folioSrc ? ' aria-label="Open complete source folio, page ' + Number(b.sourcePage) + '"' : '';
+  return '<a class="source-illustration" href="' + esc(folioSrc || src) + '"' + label + ' target="_blank" rel="noopener">' +
     '<img loading="lazy" decoding="async" src="' + esc(src) + '" width="' + Number(width) +
     '" height="' + Number(height) + '" alt="Source illustration, PDF page ' + Number(b.sourcePage) + '"></a>';
 }
@@ -1602,13 +1607,14 @@ function runSearch() {
   searchWorker.postMessage({job, query:searchQuery, layout:state.textLayout, limit:SEARCH_LIMIT, volumes:VOLUMES.map(({id, file}) => ({id, file}))});
 }
 
-function renderSearchResults({records, total}) {
+function renderSearchResults({records, total, searched}) {
   const list = document.getElementById('searchResults');
   const status = document.getElementById('searchStatus');
   const splitActive = typeof isSplitMode === 'function' && isSplitMode();
   searchResults = records;
   status.textContent = total ? total + (total === 1 ? ' passage' : ' passages') +
-    (total > SEARCH_LIMIT ? ' · First ' + SEARCH_LIMIT + ' shown' : '') : 'No matching text in the corpus.';
+    (total > SEARCH_LIMIT ? ' · First ' + SEARCH_LIMIT + ' shown' : '') : 'No matching text.';
+  if (searched < VOLUMES.length) status.textContent += ' · Searched ' + searched + ' of ' + VOLUMES.length + ' volumes. Other volumes are unavailable.';
   list.innerHTML = searchResults.map((record, i) => {
     const mainBtn = '<button type="button" class="search-result" onclick="openSearchResult(' + i + ')">' +
       '<span class="search-result-volume" lang="bo">' + esc(tabLabel(record.tab)) + '</span>' +
@@ -1749,6 +1755,8 @@ function measureStackHeight() {
   if (!stack) return;
   const h = stack.getBoundingClientRect().height;
   document.documentElement.style.setProperty('--stack-h', h + 'px');
+  const bar = document.querySelector('.bottom-bar');
+  document.documentElement.style.setProperty('--reader-bar-h', bar.getBoundingClientRect().height + 'px');
 }
 
 function updateTabIndicator() {
@@ -1793,6 +1801,7 @@ document.addEventListener('keydown', e => {
 // Help labels follow the reference layout and only describe visible controls.
 const HELP_TARGETS = [
   { sel: '#introBtn',                              key: 'introduction' },
+  { sel: '#catalogueLink',                         key: 'catalogue' },
   { sel: '#btnTib',                                key: 'helpTib' },
   { sel: '#btnPho',                                key: 'helpPho' },
   { sel: '#btnEng',                                key: 'helpEng' },
@@ -2175,7 +2184,10 @@ const INTRO_L10N = {
     ],
     "howTo": [
       {
-        "p": "Choose a volume from the title menu. Open **Index**, expand a volume, and select a heading to begin reading there. Search finds Tibetan passages across all 32 volumes. Each volume remembers your last reading position."
+        "p": "Choose a volume from the title menu. Open **Index**, expand a volume, and select a heading to begin reading there. Search covers all 32 volumes online and the volumes available on your device offline. Each volume remembers your last reading position."
+      },
+      {
+        "p": "Open **Catalogue** beside **Introduction** to browse Tibetan titles with optional English translations. For offline reading, open **Index** and choose a volume or the entire collection. Each download shows its size and includes the artwork."
       },
       {
         "p": "Choose **Continuous text** in Settings to read across the printed folios. Choose **Source folios** to see the original page divisions. **Folio labels** shows the page number and marginal text in that view."
@@ -2453,8 +2465,21 @@ window.addEventListener('hashchange', () => {
     state.hasEntered = true;
   }
   setupVolumePickers();
+  startOfflineSupport();
+  let unavailable = null;
   try { await loadVolume(state.activeTab); }
-  catch { showVolumeError(state.activeTab, true); return; }
+  catch {
+    // When a reader saved individual volumes, their last online volume (or
+    // a catalogue destination) may be unavailable. Open a saved volume so
+    // the reader and its volume picker remain usable.
+    const fallback = await firstCachedVolume();
+    if (!fallback || fallback.id === state.activeTab) { showVolumeError(state.activeTab, true); return; }
+    try { await loadVolume(fallback.id); }
+    catch { showVolumeError(state.activeTab, true); return; }
+    unavailable = state.activeTab;
+    state.activeTab = fallback.id;
+    document.getElementById('welcomeVolume').value = fallback.id;
+  }
   syncTextLayoutControls();
   setSourceFolios(state.showSourceFolios);
   applyTheme();
@@ -2495,11 +2520,11 @@ window.addEventListener('hashchange', () => {
   const resume = () => {
     readerReady = true;
     const destination = linkedText();
-    if (destination) openLinkedText(destination);
+    if (destination && destination.tab !== unavailable) openLinkedText(destination);
     else restoreCollectionPosition();
+    if (unavailable) showVolumeError(unavailable);
     if (window.__ykLoaderDone) openWelcome();
   };
   document.fonts.ready.then(() => requestAnimationFrame(resume));
-  startOfflineSupport();
 
 })();

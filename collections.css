@@ -39,7 +39,12 @@
 .prayer-navigation .tab-btn { flex:0 1 180px; }
 .loading-text { font:14px/1.6 'Inter',sans-serif; color:var(--text-muted); padding:32px 0; text-align:center; }
 .paged-reading .content-area { touch-action:none; }
-.offline-status { padding:8px 12px; font:11px/1.5 'Inter',sans-serif; color:var(--text-muted); }
+.offline-downloads { max-width:56rem; margin:auto; padding:.8rem 1rem; font:.8rem/1.5 Inter,sans-serif; }
+.offline-downloads h2 { font:600 .9rem/1.5 Inter,sans-serif; color:var(--text); }
+.offline-downloads p { color:var(--text-muted); }
+.offline-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem 0; }
+.offline-controls .volume-select { min-height:2.25rem; }
+.offline-controls button:disabled { opacity:.6; cursor:default; }
 @media(max-width:380px) {
   .header-title-group { gap:0; }
   .collection-btn { gap:0; }
@@ -55,7 +60,26 @@
 #currentVolumeBtn { flex:1 1 0; min-width:0; padding:.3rem .8rem; }
 #tabBar [data-tab="INDEX"] { flex:0 0 auto; padding-inline:clamp(.85rem,4vw,2.5rem); }
 .catalogue-link { text-decoration:none; }
-#catalogueLink { flex:0 0 auto; padding-inline:clamp(.65rem,2.5vw,1.6rem); }
+.header-lead { display:flex; align-items:center; gap:.35rem; }
+.header-lead .intro-btn { min-height:26px; line-height:1.3; }
+.intro-catalogue {
+  margin-inline-start:auto; padding:.35rem 0; color:var(--accent);
+  font:600 .85rem/1.4 'Inter',sans-serif; text-underline-offset:.2em;
+}
+.intro-catalogue:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:600px) {
+  .header-inner { grid-template-areas:"lead controls" "title search"; grid-template-columns:auto minmax(0,1fr); }
+  .header-lead .intro-btn-label { display:inline; }
+  .header-title-group { justify-self:start; }
+  .header-search { justify-self:end; }
+  .collection-menu { left:0; transform:none; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .paged-reading .header-lead .intro-btn-label { display:none; }
+}
+@media (max-width:380px) {
+  .header-search { padding-inline:6px; gap:4px; }
+}
 #volumeLabel { font:400 1.05rem/1.85 'Jomolhari',serif; overflow-wrap:anywhere; }
 @media (max-width:600px) {
   #volumeLabel { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
@@ -78,7 +102,11 @@
 .source-folio [lang="bo"] { font:400 .85rem/1.8 'Jomolhari',serif; }
 #sourceFolios { width:20px; height:20px; accent-color:var(--accent); }
 .source-illustration { display:block; text-align:center; }
-.source-illustration img { display:inline-block; width:auto; height:auto; max-width:100%; max-height:68vh; object-fit:contain; }
+.source-illustration img {
+  display:inline-block; width:auto; height:auto; max-width:100%; object-fit:contain;
+  max-height:min(68vh, max(1px, calc(100dvh - var(--stack-h,116px) - var(--reader-bar-h,74px) - .5rem)));
+}
+body.fullscreen .content-area { --stack-h:0px; }
 .paged-reading .source-illustration { break-inside:avoid; }
 .paged-reading .source-illustration img { max-height:max(24px,calc(var(--page-height) - 1.8em)); }
 .volume-error { position:fixed; top:var(--stack-h,116px); left:50%; transform:translateX(-50%); z-index:320;
@@ -109,5 +137,9 @@
 /* A diagram sharing a printed leaf with prose remains at that leaf, with
    room for the next words beside it. Image-only leaves keep full width. */
 .flow-inset { float:inline-end; clear:inline-end; max-width:48%; margin:.25em 0 .4em .65em; }
+.paged-reading .flow-inset {
+  /* WebKit can fragment a floated picture across columns, even with break-inside. */
+  float:none; display:block; width:fit-content; max-width:100%; margin:.25em auto; break-inside:avoid-column;
+}
 .flow-inset .source-illustration { margin:0; }
 .flow-paragraph::after { content:""; display:block; clear:both; }

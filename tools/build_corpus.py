@@ -66,7 +66,10 @@ def reading_runs(lines, normal_size, inline, captions):
         for r in sorted(row, key=lambda r: r['x']):
             if 'art' in r:
                 art = r['art']
-                runs.append({'image': {k: art[k] for k in ('src', 'width', 'height')}, 'emWidth': art['emWidth']})
+                run = {'image': {k: art[k] for k in ('src', 'width', 'height')}, 'emWidth': art['emWidth']}
+                if 'lines' in art:
+                    run['lines'] = art['lines']
+                runs.append(run)
                 previous = None
                 continue
             text = SPACE.sub(' ', r['text'])
@@ -297,6 +300,9 @@ TIBETAN_TITLE_STARTS = {
 
 def selectable_title(bid, title, catalogue_names):
     """Select the Tibetan title, leaving the complete source folio in its runs."""
+    # Omitting an inscription from the index can leave spaces on both sides
+    # before the next word. Keep source spacing around terminal ornaments.
+    title = re.sub(r' {2,}(?=[ཀ-ྼ])', ' ', title)
     if bid == 'v21-p0697':
         # Zha's dedication opens with a Sanskrit invocation. Its Tibetan title
         # is printed in the volume's own catalogue.
@@ -344,6 +350,8 @@ def build(volume, sources, illustrations):
             block['align'] = 'center'
         if 'src' in art:
             block['illustration'] = {k: art[k] for k in ('src', 'width', 'height')}
+            if 'folioSrc' in art:
+                block['illustration']['folioSrc'] = art['folioSrc']
         sections[-1]['blocks'].append(block)
     volume_letter = VOLUME_LETTERS[num-1]
     catalogue_names = link_karchak(sections, volume_letter)

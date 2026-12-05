@@ -155,6 +155,7 @@ function syncCollectionChrome() {
   button.classList.add('active');
   const title = volumeTitle(volume);
   document.getElementById('catalogueLink').href = 'catalogue.html#' + volume.id;
+  document.getElementById('introCatalogueLink').href = 'catalogue.html#' + volume.id;
   document.getElementById('volumeLabel').textContent = title;
   button.title = title;
   document.getElementById('collectionBtn').setAttribute('aria-label','Choose a volume · ' + title);
@@ -250,59 +251,98 @@ window.addEventListener('touchstart', () => { restoringPosition = false; }, {pas
 
 function startOfflineSupport() {
   const status = document.getElementById('offlineStatus');
-  const retry = document.getElementById('offlineRetry');
-  if (!('serviceWorker' in navigator) || location.protocol === 'file:') {
-    status.textContent = 'Offline download unavailable in this browser';
+  const select = document.getElementById('offlineVolume');
+  const save = document.getElementById('offlineSave');
+  const details = document.getElementById('offlineSize');
+  if (!('serviceWorker' in navigator)) {
+    status.textContent = 'Offline downloads are unavailable in this browser.';
     return;
   }
-  function failed() {
-    status.textContent = 'Offline download incomplete';
-    retry.hidden = false;
-  }
-  let updateWaiting = false;
-  function checkController() {
-    const controller = navigator.serviceWorker.controller;
-    if (!controller || updateWaiting) return;
-    const channel = new MessageChannel();
-    channel.port1.onmessage = ({data}) => {
-      channel.port1.close();
-      if (updateWaiting || controller !== navigator.serviceWorker.controller) return;
-      if (data.complete) {
-        status.textContent = 'All 32 volumes are available offline';
-        retry.hidden = true;
-      } else failed();
-    };
-    controller.postMessage({type:'check-offline'}, [channel.port2]);
-  }
-  function watch(worker) {
-    if (!worker) return;
-    function update() {
-      if (worker.state === 'redundant') failed();
-      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-        updateWaiting = true;
-        status.textContent = 'Update ready · close all reader tabs and reopen';
-        retry.hidden = true;
-      }
+  const workers = navigator.serviceWorker;
+  const names = new Map([['all', 'Entire collection'], ...VOLUMES.map(v => [v.id, 'Volume ' + tabLabel(v.id)])]);
+  const formatSize = n => (n / 1000000).toLocaleString('en', {maximumFractionDigits:1}) + ' MB';
+  let inventory, progress, failed;
+  function render() {
+    if (!inventory) return;
+    const choice = inventory.choices[select.value];
+    const selected = !!choice;
+    select.disabled = !!progress;
+    save.disabled = !!progress || !choice?.remaining;
+    save.textContent = selected && !choice.remaining ? 'Downloaded' :
+      failed === select.value ? 'Retry download' : choice?.older ? 'Update download' : 'Download';
+    details.textContent = selected ? formatSize(choice.bytes) + ' including reader, fonts and images' +
+      (choice.remaining < choice.bytes ? ' · ' + formatSize(choice.remaining) + ' to download' : '') : '';
+    if (progress) {
+      status.textContent = 'Downloading ' + names.get(progress.id).toLowerCase() + ' · ' +
+        formatSize(progress.done) + ' of ' + formatSize(progress.total);
+    } else if (failed) {
+      status.textContent = 'Download interrupted. Choose ' + names.get(failed).toLowerCase() + ' to resume.';
+    } else {
+      const count = inventory.savedCount + inventory.olderCount;
+      status.textContent = count === VOLUMES.length ? 'All 32 volumes are available offline.' :
+        count ? count + ' of 32 volumes available offline.' : 'Choose what to save for offline reading.';
+      if (inventory.olderCount) status.textContent += ' Updates available for ' + inventory.olderCount + '.';
     }
-    worker.addEventListener('statechange', update);
-    update();
   }
-  async function register() {
-    retry.hidden = true;
-    status.textContent = 'Downloading all volumes for offline reading…';
-    try {
-      const registration = await navigator.serviceWorker.register('sw.js');
-      watch(registration.installing || registration.waiting);
-      registration.addEventListener('updatefound', () => watch(registration.installing));
-      checkController();
-    } catch { failed(); }
+  function askStatus() {
+    workers.controller?.postMessage({type:'offline-status'});
   }
-  retry.onclick = register;
-  navigator.serviceWorker.addEventListener('controllerchange', checkController);
-  navigator.serviceWorker.addEventListener('message', ({data}) => {
-    if (data?.type === 'offline-progress' && !updateWaiting) {
-      status.textContent = 'Downloading for offline reading · ' + data.completed + ' / ' + data.total;
+  workers.addEventListener('controllerchange', askStatus);
+  workers.addEventListener('message', event => {
+    if (event.source !== workers.controller) return;
+    const data = event.data;
+    if (data?.type === 'offline-progress' && data.progress) {
+      progress = data.progress;
+      render();
+    } else if (data?.type === 'offline-inventory') {
+      inventory = data;
+      progress = data.progress;
+      failed = data.failed;
+      const previous = select.value;
+      select.replaceChildren(new Option('Choose a download', ''));
+      for (const [id, name] of names) {
+        const choice = data.choices[id];
+        const saved = !choice.remaining ? ' · saved' : choice.older ? ' · update available' : '';
+        select.add(new Option(name + ' · ' + formatSize(choice.bytes) + saved, id));
+      }
+      select.value = previous;
+      render();
     }
   });
-  register();
+  select.addEventListener('change', render);
+  save.addEventListener('click', () => {
+    if (!workers.controller || !select.value || progress) return;
+    progress = {id:select.value, done:0, total:inventory.choices[select.value].remaining};
+    render();
+    workers.controller.postMessage({type:'offline-save', id:select.value});
+  });
+  // Read the active worker even when the network is unavailable for an update.
+  askStatus();
+  workers.register('sw.js').then(registration => {
+    function watch(worker) {
+      if (!worker) return;
+      function updated() {
+        if (worker.state === 'installed' && workers.controller) {
+          status.textContent = 'Reader update ready. Close reader and catalogue tabs and reopen.';
+        }
+      }
+      worker.addEventListener('statechange', updated);
+      updated();
+    }
+    watch(registration.waiting || registration.installing);
+    registration.addEventListener('updatefound', () => watch(registration.installing));
+    askStatus();
+  }).catch(() => {
+    if (!workers.controller) status.textContent = 'Reconnect to enable offline downloads.';
+  });
+}
+
+async function firstCachedVolume() {
+  if (!('caches' in window)) return null;
+  try {
+    for (const volume of VOLUMES) {
+      if (await caches.match(new URL(volume.file, document.baseURI), {ignoreSearch:true})) return volume;
+    }
+  } catch {}
+  return null;
 }

@@ -2,8 +2,9 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const {createServer} = require('./server.cjs');
 
-const gaa = '03 ག - ལྷོ་བྲག་སྨན་མདོའི་བྲག་སེང་གེའི་གདོང་པ་ཅན་ནས་སྤྱན་དྲངས་པའི་ཟབ་ཆོས་བླ་མ་ནོར་བུ་རྒྱ་མཚོའི་ཆོས་སྐོར་སྨད་ཆ་';
-const chaa = '06 ཆ - བསམ་ཡས་མཆིམས་ཕུའི་མཆོད་རྟེན་ནས་སྤྱན་དྲངས་པའི་རྫོགས་ཆེན་ཀུན་བཟང་དགོངས་འདུས་ཀྱི་ཆོས་སྡེ་སྨད་ཆ་';
+const gaa = '03 ག - ཟབ་ཆོས་བླ་མ་ནོར་བུ་རྒྱ་མཚོའི་ཆོས་སྐོར་སྨད་ཆ་';
+const chaa = '06 ཆ - རྫོགས་ཆེན་ཀུན་བཟང་དགོངས་འདུས་ཀྱི་ཆོས་སྡེ་སྨད་ཆ་';
+const daa = '11 ད - ཚེ་ཁྲིད་རྡོ་རྗེའི་ཕྲེང་བའི་ཆོས་སྡེ་དང་ ཚེ་སྒྲུབ་ནོར་བུ་ལམ་ཁྱེར་དང༌། རྟ་མགྲིན་དམར་པོ་དྲེགས་པ་ཟིལ་གནོན། རྟ་མགྲིན་ནག་པོ་ལྕགས་རལ་ཅན་གྱི་ཆོས་སྡེ་བཅས།';
 const title = '༄༅། །བཀའ་འགྱུར་རིན་པོ་ཆེའི་བཀླག་ལུང་གི་ཐོབ་ཡིག་སྐལ་བཟང་འབྲས་བུའི་དགའ་སྟོན་བཞུགས་སོ།།';
 const joined = 'མི་ཡང་འཛམ་བུའི་གླིང་པ།';
 
@@ -28,6 +29,7 @@ async function main() {
     const picker = page.locator('#welcomeVolume');
     assert.equal(await picker.locator('option[value=v03]').textContent(), gaa);
     assert.equal(await picker.locator('option[value=v06]').textContent(), chaa);
+    assert.equal(await picker.locator('option[value=v11]').textContent(), daa);
     await picker.selectOption('v06');
     await page.getByRole('button', {name:'Proceed to the Text'}).click();
     await page.waitForFunction(() => state.activeTab === 'v06');

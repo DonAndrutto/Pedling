@@ -4,19 +4,21 @@ Read the 32 numbered Tibetan volumes of the collected termas of Pema Lingpa. The
 
 ## Reading
 
-The [bilingual catalogue](https://donandrutto.github.io/Pedling/catalogue.html) lists the subjects of all 32 volumes and their 1,112 indexed titles. Expand a volume and select either language to open the text at its first folio. **Show English** controls the working translations of both subjects and titles and remembers your preference. The catalogue is included in the offline edition.
+The [bilingual catalogue](https://donandrutto.github.io/Pedling/catalogue.html) lists the subjects of all 32 volumes and their 1,112 indexed titles. Select **Catalogue** beside **Introduction**, or **Browse the catalogue** inside the introduction, to return to the current volume. Select a title in either language to open its first folio. **Show English** controls the working translations of both subjects and titles and remembers your preference.
 
-Choose a volume by number, Tibetan letter and subject. Each subject comes from the volume’s opening catalogue, including the revelation site when the source names one. The **Index** and the split-screen selectors use the Tibetan title where the source supplies one. The index contains 1,112 sections, of which 1,038 are linked from the printed opening catalogues. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes.
+Choose a volume by number, Tibetan letter and subject. The short descriptions give the teaching cycles and their divisions. The opening catalogue in each volume preserves the full printed description and any named revelation sites. The **Index** and the split-screen selectors use the Tibetan title where the source supplies one. The index contains 1,112 sections, of which 1,038 are linked from the printed opening catalogues. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes online.
 
 **Continuous text** joins a work across its printed folios. Running ornaments drop out of a continued passage, and portrait captions appear with their figures. A search can find a phrase that crosses a folio boundary. **Source folios** displays the original page divisions and opening marks. In this view, **Folio labels** can show the page number and original marginal text. Where the printed pagination differs from the PDF page number, the page number’s tooltip gives the printed value. The layout choice applies to scrolling, page turning and split screen.
 
-The reader keeps a place in each volume. Use scrolling, automatic scrolling, or page turning, adjust the type size, switch theme, enter fullscreen, or read two texts side by side. Select an illustration or hand-lettered excerpt to enlarge it. The installable app downloads the edition for offline use on the first connected visit. The Index shows when the download has finished.
+The reader keeps a place in each volume. Use scrolling, automatic scrolling, or page turning, adjust the type size, switch theme, enter fullscreen, or read two texts side by side. Select an illustration or hand-lettered excerpt to enlarge it.
+
+For offline reading, open **Index** and choose an individual volume or the entire collection. The reader shows the size before you download and displays progress. Each volume download includes its text and artwork, the fonts and the bilingual catalogue. Offline search covers the volumes saved on your device.
 
 ## Text and images
 
 Each physical page has a stable identifier. For example, `v15-p0441` points to PDF page 441 in the fifteenth volume. The UTF-8 files in `content/v01.json` through `content/v32.json` contain sections, headings, styled text runs, illustrations, and marginal text. The volume manifest records the source filenames, SHA-256 checksums and section anchors.
 
-The importer reads the PDFs’ text layers. Several embedded font maps produce extra vowels or private-use characters when copied normally. The importer uses the source typefaces’ glyph mappings to recover the printed characters. Printed line wraps reflow on screen. Hand lettering embedded as pictures stays in its original script. Lettering with a clear position on a line appears in that line, and freestanding diagrams and other artwork appear with their source folio. Image-only lettering can be enlarged visually. Full-text search covers the Unicode text.
+The importer reads the PDFs’ text layers. Several embedded font maps produce extra vowels or private-use characters when copied normally. The importer uses the source typefaces’ glyph mappings to recover the printed characters. Printed line wraps reflow on screen. Dakini-script inserts retain their original lettering on a transparent background and scale with the Tibetan type. Diagrams retain their spatial arrangement. On a folio that combines a captioned portrait and an inscription, select the portrait to see the complete printed folio. Full-text search covers the Unicode text.
 
 The reading text for volume 028 comes from `028 Saa.pdf`. Its 746 pages have the same embedded text as the annotated review copy. Editorial annotations remain in the original PDFs for a later review.
 

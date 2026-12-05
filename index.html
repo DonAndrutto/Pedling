@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<!-- Pedling Choekhor reader, adapted from DonAndrutto/Ewam. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pedling Choekhor</title>
+
+
+  
+  
+  
+  
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/branding/icon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/branding/icon-180.png" />
+  <link rel="manifest" id="appManifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#080e18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Pedling Choekhor" />
+
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+
+  <style>
+    /* ══════════════════════════════════════════
+       CSS RESET & VARIABLES
+       ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Color */
+      --bg: #FDFBF7;
+      --bg-secondary: #f5f0ea;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --text-light: #a8a29e;
+      --accent: #8B0000;
+      --accent-glow: #FF9933;
+      --accent-10: rgba(139,0,0,0.1);
+      --accent-glow-10: rgba(255,153,51,0.1);
+      --border: #e7e5e4;
+      --card: #ffffff;
+      --card-hover: #fafaf9;
+      --bar-bg: rgba(253,251,247,0.72);
+      --glass-bg: rgba(253,251,247,0.72);
+      --bar-border: #e7e5e4;
+      --selection: rgba(255,153,51,0.3);
+      --recitation: #1c1917;
+      --recitation-repeated: #5D4037;
+      --recitation-repeated-tib: #5D4037;
+      --instruction: #78716c;
+      --phonetics: #44403c;
+      /* Repeated-passage ("refrain") panel */
+      --refrain-bg: rgba(139,0,0,0.035);
+      --refrain-border: color-mix(in srgb, var(--accent) 16%, var(--border));
+      --refrain-glow: rgba(139,0,0,0.16);
+      --refrain-label: var(--accent);
+
+      /* Reader text size. The single knob the zoom controls turn: every
+         recitation line sizes itself in `em` off this, so changing it
+         reflows the text without rebuilding a single node. */
+      --reader-fs: 16px;
+
+      /* Spacing scale (4px base) */
+      --sp-1: 0.25rem;
+      --sp-2: 0.5rem;
+      --sp-3: 0.75rem;
+      --sp-4: 1rem;
+      --sp-5: 1.5rem;
+      --sp-6: 2rem;
+      --sp-7: 2.5rem;
+      --sp-8: 3rem;
+      --sp-9: 4rem;
+
+      /* Radius */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      /* Elevation (layered shadows) */
+      --elev-1: 0 1px 2px rgba(28,25,23,0.06);
+      --elev-2: 0 2px 8px rgba(28,25,23,0.06), 0 1px 2px rgba(28,25,23,0.04);
+      --elev-3: 0 8px 24px rgba(28,25,23,0.10), 0 2px 6px rgba(28,25,23,0.06);
+      --inset-hi: inset 0 1px 0 rgba(255,255,255,0.7);
+
+      /* Focus ring (use as box-shadow on :focus-visible) */
+      --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-1: 120ms;
+      --dur-2: 200ms;
+      --dur-3: 320ms;
+      --press-scale: 0.97;
+
+      /* Type tokens */
+      --lh-tight: 1.25;
+      --lh-snug: 1.45;
+      --lh-body: 1.65;
+      --lh-tibetan: 1.85;
+      --ls-caps: 0.14em;
+      --ls-caps-sm: 0.16em;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1C1917;
+      --bg-secondary: #292524;
+      --text: #e7e5e4;
+      --text-muted: #b6b1ab;
+      --text-light: #78716c;
+      --accent: #FF9933;
+      --accent-10: rgba(255,153,51,0.1);
+      --border: #44403c;
+      --card: #292524;
+      --card-hover: #44403c;
+      --bar-bg: rgba(28,25,23,0.65);
+      --glass-bg: rgba(28,25,23,0.65);
+      --bar-border: #44403c;
+      --selection: rgba(255,153,51,0.5);
+      --recitation: #e7e5e4;
+      --recitation-repeated: #D7CCC8;
+      --recitation-repeated-tib: #E0CFC2;
+      --instruction: #a8a29e;
+      --phonetics: #ece8e2;
+      --refrain-bg: rgba(255,153,51,0.06);
+      --refrain-border: color-mix(in srgb, var(--accent) 24%, var(--border));
+      --refrain-glow: rgba(255,153,51,0.22);
+      --refrain-label: var(--accent);
+
+      --elev-1: 0 1px 2px rgba(0,0,0,0.40);
+      --elev-2: 0 2px 8px rgba(0,0,0,0.40), 0 1px 2px rgba(0,0,0,0.30);
+      --elev-3: 0 10px 28px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.35);
+      --inset-hi: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    ::selection { background: var(--selection); }
+
+    body {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 17px;
+      line-height: var(--lh-body);
+      font-feature-settings: "kern", "liga", "onum" 1;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--dur-3) var(--ease-out),
+                  color var(--dur-3) var(--ease-out),
+                  border-color var(--dur-3) var(--ease-out);
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    html { -webkit-overflow-scrolling: touch; }
+
+    /* Hide scrollbar */
+    ::-webkit-scrollbar { display: none; }
+    body { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ══════════════════════════════════════════
+       HEADER
+       ══════════════════════════════════════════ */
+    .sticky-stack {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+    }
+
+    .app-header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s, border 0.3s;
+    }
+
+    /* A masthead: Introduction in the upper-left corner with the
+       controls opposite it, and the title on a line of its own beneath
+       them. Sharing a line with the controls would push the title off
+       centre — at 56rem there is not room for it to sit on the true
+       centre with the controls beside it, so the title gets the full
+       width, which also buys it the size to be read first. */
+    .header-inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-areas:
+        "lead controls"
+        "title title";
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      padding: var(--sp-2) var(--sp-4);
+      column-gap: var(--sp-3);
+      row-gap: var(--sp-2);
+    }
+
+    .header-lead     { grid-area: lead;     justify-self: start; }
+    .header-controls { grid-area: controls; justify-self: end; }
+
+    .header-title {
+      grid-area: title;
+      justify-self: center;
+      font-family: 'EB Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: var(--lh-tight);
+      color: var(--accent);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .lang-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  box-shadow var(--dur-2),
+                  transform var(--dur-1);
+    }
+    .lang-btn:active { transform: scale(var(--press-scale)); }
+    .lang-btn:focus { outline: none; }
+    .lang-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .lang-btn.active {
+      background: var(--card);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    .icon-btn:hover { background: var(--accent-10); color: var(--accent); }
+    .icon-btn:active { transform: scale(var(--press-scale)); }
+    .icon-btn:focus { outline: none; }
+    .icon-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    /* ══════════════════════════════════════════
+       LANGUAGE PICKER — the master language switch,
+       last item in the header so it sits in the
+       upper-right corner of the app.
+       ══════════════════════════════════════════ */
+    .lang-select { position: relative; }
+
+    .lang-select-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  transform var(--dur-1);
+    }
+    .lang-select-btn svg { width: 13px; height: 13px; flex: none; }
+    .lang-select-btn .chevron { width: 9px; height: 9px; opacity: 0.7; }
+    .lang-select-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .lang-select-btn:active { transform: scale(var(--press-scale)); }
+    .lang-select-btn:focus { outline: none; }
+    .lang-select-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+    .lang-select.open .lang-select-btn {
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 9.5rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      padding: var(--sp-1);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--bar-border);
+      background: var(--card);
+      box-shadow: var(--elev-3);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity var(--dur-2) var(--ease-out),
+                  transform var(--dur-2) var(--ease-out),
+                  visibility var(--dur-2);
+    }
+    .lang-select.open .lang-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .lang-menu button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      width: 100%;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: var(--sp-2) var(--sp-3);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background var(--dur-2), color var(--dur-2);
+    }
+    .lang-menu button .lang-code {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: var(--ls-caps);
+      color: var(--text-light);
+    }
+    .lang-menu button:hover { background: var(--card-hover); }
+    .lang-menu button[aria-checked="true"] { color: var(--accent); }
+    .lang-menu button[aria-checked="true"] .lang-code { color: var(--accent); }
+    .lang-menu button:focus { outline: none; }
+    .lang-menu button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .lang-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+    }
+    .lang-select.open .lang-backdrop { display: block; }
+
+    /* ══════════════════════════════════════════
+       TABS
+       ══════════════════════════════════════════ */
+    .tab-bar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: background 0.3s, border 0.3s;
+    }
+
+    .tab-bar-inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: flex;
+      position: relative;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color var(--dur-2),
+                  background var(--dur-2),
+                  font-weight var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    @media (hover: hover) {
+      .tab-btn:hover { color: var(--text); background: var(--accent-10); }
+    }
+    .tab-btn:active { transform: scale(var(--press-scale)); }
+    .tab-btn:focus { outline: none; }
+    .tab-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+
+    .tab-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: var(--w, 0);
+      height: 2px;
+      background: var(--accent);
+      border-radius: 1px 1px 0 0;
+      transform: translateX(var(--x, 0));
+      transition: transform var(--dur-3) var(--ease-spring),
+                  width var(--dur-3) var(--ease-spring),
+                  background var(--dur-3) var(--ease-out);
+      pointer-events: none;
+    }
+
+    .tab-icon {
+      width: 14px;
+      height: 14px;
+      opacity: 0.7;
+      transition: opacity var(--dur-2);
+    }
+
+    .tab-btn.active .tab-icon { opacity: 1; }
+
+    /* ══════════════════════════════════════════
+       INDEX PANEL (overlay)
+       ══════════════════════════════════════════ */
+    .index-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-2) var(--ease-out);
+    }
+
+    .index-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .index-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--stack-h, 80px);
+      z-index: 60;
+      max-height: min(60vh, calc(100vh - var(--stack-h, 80px) - 4rem));
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--elev-3);
+      transform: translateY(-12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-2) var(--ease-out),
+                  transform var(--dur-3) var(--ease-spring);
+    }
+
+    .index-panel.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .index-inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+    }
+
+    .index-heading {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .index-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-family: 'EB Garamond', serif;
+      font-size: 0.95rem;
+      padding: var(--sp-2) var(--sp-3);
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    .index-item:hover { background: var(--accent-10); color: var(--accent); }
+    .index-item:active { transform: scale(var(--press-scale)); }
+    .index-item:focus { outline: none; }
+    .index-item:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    /* ══════════════════════════════════════════
+       MAIN CONTENT
+       ══════════════════════════════════════════ */
+    .content-area {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: var(--sp-6) var(--sp-4) var(--sp-9);
+      font-size: var(--reader-fs);
+    }
+
+    .section-block { margin-bottom: var(--sp-7); }
+
+    .section-heading {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps);
+      color: var(--accent);
+      margin-bottom: var(--sp-5);
+      padding-bottom: var(--sp-2);
+      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+    }
+
+    /* Prayer block types */
+    .block { margin-bottom: var(--sp-4); text-align: center; }
+
+    /* ── Script visibility ─────────────────────────────────
+       TIB / PHO / ENG are presentation, not structure. Every
+       run a block has is always in the DOM; the toggles only
+       add a class here. Switching one is a style recalc, not
+       a rebuild of the document. */
+    .content-area.hide-tib .tib,
+    .content-area.hide-pho .pho,
+    .content-area.hide-eng .eng { display: none; }
+
+    /* A block left with nothing visible takes no space either.
+       Assume collapsed, then let any run that is still on bring
+       the block back — three rules instead of one per subset. */
+    .block.is-collapsible { display: none; }
+    .content-area:not(.hide-tib) .block.is-collapsible.has-tib,
+    .content-area:not(.hide-pho) .block.is-collapsible.has-pho,
+    .content-area:not(.hide-eng) .block.is-collapsible.has-eng,
+    .block.is-collapsible.has-viz { display: block; }
+
+    /* Off-screen paragraphs skip shaping and paint. Small initial estimates
+       are replaced by the browser's actual sizes as each paragraph appears. */
+    .block, .refrain-group {
+      content-visibility: auto;
+      contain-intrinsic-size: auto var(--blk-h, 7rem);
+    }
+
+    .block-title { margin-bottom: var(--sp-8); }
+
+    .block-title .tib {
+      font-family: 'Jomolhari', serif;
+      font-size: 1.5em;
+      line-height: var(--lh-tibetan);
+      letter-spacing: 0.005em;
+      color: var(--accent);
+      margin-bottom: var(--sp-3);
+      text-wrap: balance;
+    }
+
+    .block-title .pho {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 1.05em;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps-sm);
+      color: var(--text);
+      margin-bottom: var(--sp-2);
+      text-wrap: balance;
+    }
+
+    .block-title .eng {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 1em;
+      line-height: var(--lh-snug);
+      max-width: 32rem;
+      margin: 0 auto;
+      text-wrap: balance;
+    }
+
+    .block-title .divider-line {
+      width: 6rem;
+      height: 2px;
+      background: var(--accent-10);
+      margin: var(--sp-6) auto 0;
+      border-radius: 1px;
+    }
+
+    /* Recitation */
+    .block-recitation .tib {
+      font-family: 'Jomolhari', serif;
+      font-size: 1.5em;
+      line-height: var(--lh-tibetan);
+      color: var(--recitation);
+      margin-bottom: var(--sp-2);
+    }
+
+    .block-recitation .pho {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.9em;
+      color: var(--phonetics);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--sp-1);
+    }
+
+    .block-recitation .eng {
+      font-family: 'EB Garamond', serif;
+      color: var(--text-muted);
+      line-height: var(--lh-body);
+      max-width: 32rem;
+      margin: 0 auto;
+    }
+
+    /* ── Repeated passages ("refrain" panels) ──────────────
+       The core formulas that are recited repeatedly (refuge,
+       bodhichitta, vajrasattva, three-kaya mandala, guru yoga)
+       are grouped into a softly framed panel and marked with a
+       delicate caption, so the repetition reads clearly without
+       being loud. The lines themselves stay identical to normal
+       recitation. */
+    .refrain-group {
+      position: relative;
+      max-width: 40rem;
+      margin: var(--sp-6) auto var(--sp-7);
+      padding: var(--sp-3) var(--sp-5) var(--sp-5);
+      background: var(--refrain-bg);
+      border: 1px solid var(--refrain-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elev-1), var(--inset-hi);
+      transition: box-shadow var(--dur-3) var(--ease-out),
+                  border-color var(--dur-3) var(--ease-out);
+    }
+    .refrain-group .block:last-child { margin-bottom: 0; }
+
+    .refrain-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-3);
+      margin: 0 auto var(--sp-4);
+      color: var(--refrain-label);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .refrain-marker::before,
+    .refrain-marker::after {
+      content: "";
+      height: 1px;
+      width: 2.5rem;
+      background: linear-gradient(to right,
+        transparent,
+        color-mix(in srgb, var(--accent) 38%, transparent));
+    }
+    .refrain-marker::after { transform: scaleX(-1); }
+
+    .refrain-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps-sm);
+      white-space: nowrap;
+      opacity: 0.92;
+    }
+    .refrain-icon { width: 13px; height: 13px; flex: none; opacity: 0.9; }
+
+    /* Gentle pulse when auto-scroll pauses on arrival */
+    @media (prefers-reduced-motion: no-preference) {
+      .refrain-group.refrain-active { animation: refrainPulse 2.8s var(--ease-out); }
+      .refrain-group.refrain-active .refrain-icon { animation: refrainSpin 1.4s var(--ease-out); }
+    }
+    @keyframes refrainPulse {
+      0%   { box-shadow: var(--elev-1), var(--inset-hi); border-color: var(--refrain-border); }
+      30%  { box-shadow: 0 0 0 2px var(--refrain-glow), var(--elev-2); border-color: var(--accent); }
+      100% { box-shadow: var(--elev-1), var(--inset-hi); border-color: var(--refrain-border); }
+    }
+    @keyframes refrainSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ── Illustrative images (refuge tree, vajrasattva, guru) ── */
+    .block-image { margin: var(--sp-7) auto var(--sp-6); text-align: center; }
+    .block-image figure { margin: 0 auto; max-width: 30rem; }
+    .block-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elev-3);
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .block-image figcaption {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps-sm);
+      color: var(--text-muted);
+      margin-top: var(--sp-3);
+    }
+
+    /* Instruction */
+    .block-instruction {
+      opacity: 0.9;
+      padding: 0 var(--sp-2);
+      white-space: pre-wrap;
+    }
+
+    .block-instruction .tib {
+      font-family: 'Jomolhari', serif;
+      font-size: 1.2em;
+      line-height: var(--lh-tibetan);
+      color: var(--instruction);
+      font-style: italic;
+      margin-bottom: var(--sp-2);
+    }
+
+    .block-instruction .eng {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      color: var(--instruction);
+      line-height: var(--lh-body);
+      max-width: 32rem;
+      margin: 0 auto;
+    }
+
+    /* Tibetan script rendering hints (apply to all .tib elements) */
+    .tib {
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "ccmp", "rclt";
+    }
+
+    /* Navigation button */
+    .block-nav {
+      margin: var(--sp-6) auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: var(--sp-3) var(--sp-6);
+      font-family: 'EB Garamond', serif;
+      font-size: 1.1rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  box-shadow var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    .nav-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+    .nav-btn:active { transform: scale(var(--press-scale)); }
+    .nav-btn:focus { outline: none; }
+    .nav-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .nav-btn svg { transition: transform var(--dur-2) var(--ease-out); }
+    .nav-btn:hover svg { transform: translateX(4px); }
+
+    /* Header text formatting for blocks */
+    .block-header-text {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-top: var(--sp-5);
+      margin-bottom: var(--sp-2);
+    }
+
+    /* Timer block — kept visually discrete: a thin inline row, not a card */
+    .block-timer {
+      margin: var(--sp-5) auto;
+      max-width: 18rem;
+      padding: var(--sp-2) var(--sp-3);
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-3);
+      opacity: 0.75;
+      transition: opacity var(--dur-2);
+    }
+    .block-timer:hover { opacity: 1; }
+    .block-timer.is-running { opacity: 1; }
+    .block-timer.is-finished {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+    .block-timer .timer-label { display: none; }
+    .block-timer .timer-display {
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 400;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+    .block-timer.is-running .timer-display { color: var(--text); }
+    .block-timer.is-finished .timer-display { color: var(--accent); }
+    .block-timer .timer-sub { display: none; }
+    .block-timer .timer-controls {
+      display: flex;
+      gap: var(--sp-1);
+      margin: 0;
+    }
+    .timer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      min-width: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0;
+      background: transparent;
+      color: var(--text-light);
+      border: none;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  transform var(--dur-1);
+    }
+    .timer-btn svg { width: 13px; height: 13px; }
+    .timer-btn:hover { background: var(--accent-10); color: var(--accent); }
+    .timer-btn:active { transform: scale(var(--press-scale)); }
+    .timer-btn:focus { outline: none; }
+    .timer-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+    .timer-btn[disabled] { opacity: 0.4; cursor: default; }
+    .timer-btn[disabled]:hover { background: transparent; color: var(--text-light); }
+
+    /* Dialog action buttons keep a labeled style */
+    .timer-dialog .timer-btn {
+      width: auto;
+      height: auto;
+      padding: var(--sp-2) var(--sp-4);
+      min-width: 5.5rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .timer-dialog .timer-btn:hover { background: var(--accent-10); color: var(--accent); border-color: var(--accent); }
+    .timer-dialog .timer-btn.is-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .timer-dialog .timer-btn.is-primary:hover { background: var(--accent); color: #fff; opacity: 0.92; }
+
+    /* Timer settings dialog */
+    .timer-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-3) var(--ease-out);
+    }
+    .timer-dialog-backdrop.open { opacity: 1; pointer-events: auto; }
+    .timer-dialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      z-index: 201;
+      width: min(92vw, 22rem);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elev-3);
+      padding: var(--sp-6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-3) var(--ease-out),
+                  transform var(--dur-3) var(--ease-spring);
+    }
+    .timer-dialog.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .timer-dialog .dlg-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: var(--ls-caps);
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--sp-4);
+      text-align: center;
+    }
+    .timer-dialog .dlg-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-4);
+    }
+    .timer-dialog .dlg-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .timer-dialog .seg {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      background: var(--bg-secondary);
+    }
+    .timer-dialog .seg button {
+      flex: 1;
+      padding: var(--sp-2) var(--sp-3);
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--dur-2), color var(--dur-2);
+    }
+    .timer-dialog .seg button.active {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+    .timer-dialog input[type="number"] {
+      width: 100%;
+      padding: var(--sp-2) var(--sp-3);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text);
+    }
+    .timer-dialog input[type="number"]:focus { outline: none; border-color: var(--accent); }
+    .timer-dialog .dlg-check {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .timer-dialog .dlg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--sp-2);
+      margin-top: var(--sp-4);
+    }
+
+    /* ══════════════════════════════════════════
+       BOTTOM BAR
+       ══════════════════════════════════════════ */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: var(--sp-3) var(--sp-4);
+      padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .bar-inner {
+      max-width: 36rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      padding: var(--sp-1);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      border: 1px solid var(--bar-border);
+      border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elev-2), var(--inset-hi);
+      gap: 0;
+    }
+
+    .bar-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  box-shadow var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    @media (hover: hover) {
+      .bar-btn:hover { background: var(--accent-10); color: var(--text); }
+    }
+    .bar-btn:active { transform: scale(var(--press-scale)); }
+    .bar-btn:focus { outline: none; }
+    .bar-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .bar-btn.active {
+      background: var(--accent-10);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    /* Speed indicator */
+    .speed-dot {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 600;
+      color: var(--text-light);
+      min-width: 1.25rem;
+      text-align: center;
+    }
+
+    /* ══════════════════════════════════════════
+       SCROLL-TO-TOP
+       ══════════════════════════════════════════ */
+    .scroll-top-btn {
+      position: fixed;
+      bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+      right: 1.2rem;
+      z-index: 45;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      box-shadow: var(--elev-2), var(--inset-hi);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity var(--dur-3) var(--ease-spring),
+                  transform var(--dur-3) var(--ease-spring),
+                  background var(--dur-2),
+                  color var(--dur-2),
+                  box-shadow var(--dur-2);
+    }
+
+    .scroll-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .scroll-top-btn:hover { background: var(--accent-10); color: var(--accent); }
+    .scroll-top-btn:active.visible { transform: scale(var(--press-scale)); }
+    .scroll-top-btn:focus { outline: none; }
+    .scroll-top-btn:focus-visible { outline: none; box-shadow: var(--elev-2), var(--inset-hi), var(--ring); }
+
+    /* ══════════════════════════════════════════
+       HELP OVERLAY
+
+       A circled ? in the header names every control
+       that is currently on screen, then gets out of
+       the way. It appears and disappears instantly:
+       nothing here transitions, so a label is never
+       measured or read mid-flight.
+       ══════════════════════════════════════════ */
+
+    /* Sibling of the controls beside it: the border, radius family,
+       type and colour tokens of .lang-btn, drawn as a circle and
+       sized to sit between .lang-btn (21px) and .lang-select-btn (23px). */
+    .help-btn {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      line-height: 1;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  transform var(--dur-1);
+    }
+
+    @media (hover: hover) {
+      .help-btn:hover { color: var(--accent); border-color: var(--accent); }
+    }
+    .help-btn:active { transform: scale(var(--press-scale)); }
+    .help-btn:focus { outline: none; }
+    .help-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .help-btn[aria-expanded="true"] {
+      background: var(--card);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+
+    /* The content recedes; the chrome, being its DOM sibling, is
+       untouched and so appears to float above it. No scrim is
+       threaded between the existing layers. */
+    .help-recede {
+      filter: blur(3px);
+      opacity: 0.38;
+    }
+    body.help-active .scroll-top-btn { transition: none; }
+
+    .help-overlay {
+      position: fixed;
+      inset: 0;
+      /* above the chrome (50–60), below the dialogs (200+) and the
+         garland (400) — none of which can be open at the same time,
+         since each covers the ? that opens this. */
+      z-index: 150;
+    }
+    .help-overlay[hidden] { display: none; }
+
+    /* The way out: a real button over the whole viewport, so a tap
+       anywhere, Enter or Space all dismiss, and a screen reader has
+       an exit. It sits over the controls on purpose — tapping a
+       just-named control closes the overlay instead of firing it. */
+    .help-dismiss {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .help-dismiss:focus { outline: none; }
+    .help-dismiss:focus-visible { outline: none; }
+
+    .help-wires,
+    .help-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* Connectors route through the gaps between the opaque labels. */
+    .help-wires  { z-index: 1; }
+    .help-labels { z-index: 2; }
+
+    .help-wire {
+      fill: none;
+      stroke: color-mix(in srgb, var(--accent) 65%, transparent);
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .help-label {
+      position: absolute;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps);
+      width: max-content;
+      max-width: min(16rem, calc(100vw - 12px));
+      white-space: normal;
+      color: var(--accent);
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-radius: var(--radius-sm);
+      padding: 3px 6px;
+      box-shadow: var(--elev-1);
+    }
+
+    /* The hint is an aside, not a label: it may wrap on a very narrow
+       screen — a longer translation must not run off the edge — but it
+       never gets smaller type than the labels it sits among. */
+    .help-hint {
+      position: absolute;
+      z-index: 3;
+      max-width: calc(100% - 12px);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: var(--ls-caps-sm);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       FULLSCREEN overrides
+       ══════════════════════════════════════════ */
+    body.fullscreen .sticky-stack,
+    body.fullscreen .index-panel,
+    body.fullscreen .index-backdrop { display: none; }
+
+    body.fullscreen .content-area { padding-top: 1rem; }
+
+    /* ══════════════════════════════════════════
+       ANIMATIONS
+       ══════════════════════════════════════════ */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* The entrance is for arriving at a tab, not for every re-render.
+       renderContent() sets .is-first-paint and drops it a frame later, so
+       a language switch redraws without restaging 300 fade-ins. */
+    .content-area.is-first-paint .block { animation: fadeIn var(--dur-3) var(--ease-out) both; }
+
+    /* Stagger first 6 blocks per section for a gentle entrance */
+    .content-area.is-first-paint .section-block .block:nth-child(1) { animation-delay:   0ms; }
+    .content-area.is-first-paint .section-block .block:nth-child(2) { animation-delay:  40ms; }
+    .content-area.is-first-paint .section-block .block:nth-child(3) { animation-delay:  80ms; }
+    .content-area.is-first-paint .section-block .block:nth-child(4) { animation-delay: 120ms; }
+    .content-area.is-first-paint .section-block .block:nth-child(5) { animation-delay: 160ms; }
+    .content-area.is-first-paint .section-block .block:nth-child(6) { animation-delay: 200ms; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .content-area { padding: var(--sp-5) var(--sp-4) var(--sp-9); }
+    }
+    @media (max-width: 640px) {
+      .header-title { font-size: 1.15rem; }
+      .header-inner { padding: var(--sp-2) var(--sp-3); }
+      .content-area { padding: var(--sp-5) var(--sp-3) var(--sp-9); }
+      .section-block { margin-bottom: var(--sp-6); }
+      .block-title { margin-bottom: var(--sp-7); }
+      .bar-inner { gap: var(--sp-1); }
+      .bar-btn { width: 38px; height: 38px; }
+      .nav-btn { padding: var(--sp-3) var(--sp-5); font-size: 1rem; }
+    }
+    /* The ? costs the header 26px it did not have to spare on a phone,
+       so the narrow breakpoint pays for it out of padding and gaps
+       rather than out of the title. Tightening here buys back roughly
+       twice what the button costs, which also pulls the language
+       switch — clipped off the right edge below 368px before this —
+       back onto the screen. */
+    @media (max-width: 420px) {
+      .header-inner { padding: var(--sp-2); }
+      .header-title { font-size: 1.05rem; }
+      .header-controls { gap: 0.125rem; }
+      .lang-btn,
+      .lang-select-btn { padding-left: 0.3rem; padding-right: 0.3rem; }
+    }
+
+    @media (max-width: 380px) {
+      .bar-inner { justify-content: center; }
+      .bar-group { margin: 2px 0; }
+    }
+
+    /* ══════════════════════════════════════════
+       REDUCED MOTION
+       ══════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .content-area.is-first-paint .block { animation: none; opacity: 1; transform: none; }
+      .tab-indicator { transition: none; }
+      .index-panel { transition: opacity var(--dur-2) linear; transform: none !important; }
+      .bar-btn:active, .lang-btn:active, .icon-btn:active,
+      .nav-btn:active, .tab-btn:active, .scroll-top-btn:active,
+      .index-item:active { transform: none; }
+    }
+
+    /* Entrance lettering and hint. */
+    #ykLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #080e18;
+      color: #f4e6ca;
+      display: grid;
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 350ms var(--ease-out);
+    }
+    #ykLoader:focus { outline: none; }
+    #ykLoader.yk-leaving { opacity: 0; pointer-events: none; }
+    .yk-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .entrance-lettering {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:clamp(20px,5vmin,48px);
+      animation:entrance-reveal 2400ms cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .entrance-lettering [lang="bo"] { font:400 clamp(52px,13vmin,136px)/1.6 'Jomolhari',serif; color:#e7b557; }
+    .entrance-lettering span:last-child { font:400 small-caps clamp(19px,3vmin,32px)/1.4 'EB Garamond',serif; letter-spacing:0.15em; }
+    .yk-enter-hint {
+      position: absolute;
+      bottom: max(1.75rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.55rem 1rem;
+      border: 1px solid rgba(244, 230, 202, 0.25);
+      border-radius: var(--radius-pill);
+      color: #f4e6ca;
+      font: 400 0.7rem/1.4 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      animation: entrance-hint 650ms ease-out 1800ms both;
+    }
+    #ykLoader:focus-visible .yk-enter-hint { outline: 2px solid #e7b557; outline-offset: 5px; }
+    @keyframes entrance-reveal {
+      from { opacity: 0; clip-path: inset(0 0 100% 0); }
+      20% { opacity: 1; }
+      to { opacity: 1; clip-path: inset(0); }
+    }
+    @keyframes entrance-hint { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .entrance-lettering, .yk-enter-hint { animation: none; }
+      #ykLoader { transition: none; }
+    }
+
+    /* ══════════════════════════════════════════
+       MANTRA GARLAND
+       A port of the Claude Design project
+       "Mantra Garland.dc.html" (garland.jsx +
+       animations-v2.jsx). The composition is a
+       fixed 1080×1920 stage scaled to fit; every
+       value inside it — geometry, colours, type
+       sizes, opacities — comes from garland.jsx
+       unchanged. Only the React scaffolding is
+       rewritten as plain DOM to match this app.
+       ══════════════════════════════════════════ */
+
+    /* — Trigger button under the hundred-syllable mantra (app chrome) — */
+    .block-visualize {
+      display: flex;
+      justify-content: center;
+      margin-top: var(--sp-4);
+    }
+    .visualize-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-5);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: var(--ls-caps);
+      text-transform: uppercase;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--dur-2) var(--ease-out),
+                  color var(--dur-2) var(--ease-out),
+                  border-color var(--dur-2) var(--ease-out),
+                  transform var(--dur-1) var(--ease-out);
+    }
+    .visualize-btn svg { width: 15px; height: 15px; flex: none; }
+    .visualize-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .visualize-btn:active { transform: scale(var(--press-scale)); }
+    .visualize-btn:focus { outline: none; }
+    .visualize-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    /* — Host surface. The design's page background. — */
+    .garland-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: #0a0f1a;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .garland-overlay[hidden] { display: none; }
+
+    /* The stage always covers the viewport, so the scene's wash reaches
+       every edge and no letterbox is ever possible. Its size is set in
+       script, in composition units, and scaled to screen pixels; the
+       1080×1920 field is then placed inside it. */
+    .garland-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      background: #0a0f1a;
+      overflow: hidden;
+    }
+
+    /* Nectar cascade — an optional layer over the stage, under the chrome. */
+    .garland-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 500;
+      pointer-events: none;
+    }
+
+    /* ── Chrome around the composition ──────────────────────
+       The heading and the two corner buttons are carried over
+       from the first build of this feature, retinted to the
+       project's own palette: bone #f0ead6, gold #d4a55a,
+       muted #a89a7a on the #0d1321 panel ground.
+       ─────────────────────────────────────────────────────── */
+    .garland-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: max(16px, env(safe-area-inset-top)) 16px 0;
+      pointer-events: none;
+    }
+    .garland-bar > * { pointer-events: auto; }
+    .garland-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding-top: 2px;
+    }
+    .garland-heading .g-tib {
+      font-family: 'Jomolhari', serif;
+      font-size: 0.95rem;
+      line-height: 2;
+      color: #d4a55a;
+    }
+    .garland-heading .g-eng {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: var(--ls-caps-sm);
+      text-transform: uppercase;
+      color: #a89a7a;
+    }
+    .g-bar-actions { display: flex; align-items: center; gap: var(--sp-2); }
+    .g-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: rgba(13,19,33,0.55);
+      color: #a89a7a;
+      border: 1px solid rgba(240,234,214,0.18);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--dur-2), color var(--dur-2),
+                  border-color var(--dur-2), transform var(--dur-1);
+    }
+    .g-icon-btn svg { width: 17px; height: 17px; }
+    .g-icon-btn:hover { background: rgba(13,19,33,0.85); color: #f0ead6; border-color: rgba(240,234,214,0.34); }
+    .g-icon-btn:active { transform: scale(var(--press-scale)); }
+    .g-icon-btn.active { color: #d4a55a; border-color: rgba(212,165,90,0.55); }
+    .g-icon-btn:focus { outline: none; }
+    .g-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #0a0f1a, 0 0 0 4px #d4a55a; }
+
+    /* Settings popover — hangs under the settings button so it never
+       covers the project's own registers in the opposite corner. */
+    .garland-tweaks {
+      position: absolute;
+      top: max(72px, calc(env(safe-area-inset-top) + 56px));
+      right: 16px;
+      z-index: 1001;
+      width: min(calc(100vw - 32px), 17rem);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 14px 16px 16px;
+      background: rgba(13,19,33,0.92);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      border: 1px solid rgba(240,234,214,0.12);
+      border-radius: 9px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+    }
+    .garland-tweaks.open { opacity: 1; transform: none; pointer-events: auto; }
+    .g-tweak-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a89a7a;
+      margin-bottom: 8px;
+    }
+    .g-tweak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      padding: 9px 0;
+    }
+    .g-tweak-row + .g-tweak-row { border-top: 1px solid rgba(240,234,214,0.08); }
+    .g-tweak-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      color: rgba(240,234,214,0.9);
+    }
+    .g-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex: none;
+      background: rgba(240,234,214,0.16);
+      border: 1px solid rgba(240,234,214,0.14);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--dur-2);
+    }
+    .g-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #f0ead6;
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .g-switch.on { background: #d4a55a; }
+    .g-switch.on::after { transform: translateX(18px); }
+    .g-switch:focus { outline: none; }
+    .g-switch:focus-visible { outline: none; box-shadow: 0 0 0 2px #0a0f1a, 0 0 0 4px #d4a55a; }
+
+    /* Readout — the syllable currently at the front of the ring. Carries the
+       same panel ground as the other chrome: at steep view angles the ring's
+       front row reaches the bottom of the screen, and without it the two
+       would collide. */
+    .garland-readout {
+      position: absolute;
+      left: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 176px;
+      padding: 9px 14px 11px;
+      background: rgba(13,19,33,0.72);
+      border: 1px solid rgba(240,234,214,0.12);
+      border-radius: 9px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .garland-readout.on { display: flex; }
+    .g-read-pho {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      color: rgba(240,234,214,0.86);
+    }
+
+    /* — Registers, verbatim from the project's <helmet> — */
+    input[type=range].om-reg { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 0; cursor: pointer; }
+    input[type=range].om-reg::-webkit-slider-runnable-track { height: 2px; background: rgba(240,234,214,0.22); border-radius: 2px; }
+    input[type=range].om-reg::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #d4a55a; margin-top: -6px; border: none; }
+    input[type=range].om-reg::-moz-range-track { height: 2px; background: rgba(240,234,214,0.22); border-radius: 2px; }
+    input[type=range].om-reg::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #d4a55a; border: none; }
+    /* ══════════════════════════════════════════
+       INTRODUCTION — the header's upper-left entry
+       point, the sheet it opens, and the welcome
+       card the app opens with.
+       ══════════════════════════════════════════ */
+
+    /* Header entry point. Borrows .lang-btn's border, radius, type and
+       colour tokens so it reads as a sibling of the controls opposite
+       it rather than as a stray element. */
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  transform var(--dur-1);
+    }
+    .intro-btn svg { width: 13px; height: 13px; flex: none; }
+    @media (hover: hover) {
+      .intro-btn:hover { color: var(--accent); border-color: var(--accent); }
+    }
+    .intro-btn:active { transform: scale(var(--press-scale)); }
+    .intro-btn:focus { outline: none; }
+    .intro-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+    .intro-btn[aria-expanded="true"] {
+      background: var(--card);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--elev-1);
+    }
+
+    /* The header runs out of room for the word before it runs out of
+       room for the button, so on the narrowest screens the icon carries
+       the meaning and the name lives on in the title and aria-label. */
+    @media (max-width: 420px) {
+      .intro-btn-label { display: none; }
+      .intro-btn { padding-left: 0.35rem; padding-right: 0.35rem; }
+    }
+
+    /* Everything underneath an open card recedes — the same idea as
+       .help-recede, with more blur because the sheet above is opaque
+       and covers most of the screen. */
+    body.overlay-blur .sticky-stack,
+    body.overlay-blur .content-area,
+    body.overlay-blur .bottom-bar,
+    body.overlay-blur .scroll-top-btn,
+    body.overlay-blur .index-backdrop,
+    body.overlay-blur .index-panel {
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* ── Introduction sheet ── */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      /* above the chrome (50–60) and the dialogs (200–221), below the
+         garland (400) — none of which can be open at the same time. */
+      z-index: 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+    }
+    .intro-overlay[hidden] { display: none; }
+
+    /* A real button filling the overlay behind the sheet, so a tap
+       outside, Enter or Space all close, and a screen reader has a way
+       out that is not the × alone. */
+    .intro-dismiss {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+      background: color-mix(in srgb, var(--bg) 45%, transparent);
+      opacity: 0;
+      transition: opacity var(--dur-3) var(--ease-out);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .intro-overlay.open .intro-dismiss { opacity: 1; }
+    .intro-dismiss:focus { outline: none; }
+    .intro-dismiss:focus-visible { outline: none; }
+
+    .intro-sheet {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: min(46rem, 100%);
+      min-height: min(64vh, 100%);
+      max-height: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elev-3);
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity var(--dur-3) var(--ease-out),
+                  transform var(--dur-3) var(--ease-spring);
+    }
+    .intro-overlay.open .intro-sheet { opacity: 1; transform: none; }
+
+    .intro-head {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      flex: none;
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Upper-left: the way out is the first thing under the thumb and
+       the first stop in the sheet's tab order. */
+    .intro-close {
+      width: 30px;
+      height: 30px;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  transform var(--dur-1);
+    }
+    .intro-close svg { width: 14px; height: 14px; }
+    @media (hover: hover) {
+      .intro-close:hover { color: var(--accent); border-color: var(--accent); }
+    }
+    .intro-close:active { transform: scale(var(--press-scale)); }
+    .intro-close:focus { outline: none; }
+    .intro-close:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    .intro-head-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: var(--ls-caps);
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .intro-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: var(--sp-4) var(--sp-5) var(--sp-5);
+    }
+
+    .intro-acc { flex: 0 0 auto; }
+
+    /* With both sections collapsed there is nothing to scroll, so the
+       two of them share the sheet evenly rather than huddling at the
+       top of a page-sized panel. The moment either opens, they go back
+       to their natural heights and the sheet scrolls. */
+    .intro-scroll:not(:has(.intro-acc.open)) .intro-acc { flex: 1 1 0; }
+
+    .intro-acc + .intro-acc {
+      margin-top: var(--sp-4);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--border);
+    }
+
+    .intro-acc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .intro-acc-head:focus { outline: none; }
+    .intro-acc-head:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+      border-radius: var(--radius-sm);
+    }
+
+    .intro-acc-title {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: var(--lh-tight);
+      color: var(--accent);
+    }
+    .intro-acc-head .chev {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      color: var(--text-muted);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .intro-acc.open .intro-acc-head .chev { transform: rotate(180deg); }
+
+    /* The preview is the section's opening paragraph, clamped to its
+       first few lines: each section says what it is without the sheet
+       becoming a wall of text, and nothing has to be kept in sync. */
+    .intro-preview {
+      margin-top: var(--sp-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: var(--lh-snug);
+    }
+    .intro-acc.open .intro-preview { display: none; }
+
+    .intro-body { margin-top: var(--sp-3); }
+    .intro-acc:not(.open) .intro-body { display: none; }
+
+    .intro-body p { margin-bottom: var(--sp-3); line-height: var(--lh-body); }
+    .intro-body h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: var(--ls-caps);
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: var(--sp-5) 0 var(--sp-2);
+    }
+    .intro-body > h3:first-child { margin-top: 0; }
+    .intro-body ul { margin: 0 0 var(--sp-3) 1.15rem; }
+    .intro-body li { margin-bottom: var(--sp-1); line-height: var(--lh-snug); }
+    .intro-body dl { margin: 0 0 var(--sp-3); }
+    .intro-body dt { font-weight: 600; margin-top: var(--sp-2); line-height: var(--lh-snug); }
+    .intro-body dd { margin: 0; color: var(--text-muted); line-height: var(--lh-snug); }
+    .intro-body strong { font-weight: 600; }
+    .intro-body em { font-style: italic; }
+    .intro-body a { color: var(--accent); overflow-wrap: anywhere; }
+    .intro-body a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .intro-body [lang="bo"],
+    .intro-body [lang="dz"] {
+      font-family: 'Jomolhari', serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      line-height: 2;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    .intro-more {
+      display: inline-flex;
+      align-items: center;
+      margin-top: var(--sp-2);
+      padding: var(--sp-1) 0;
+      border: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: var(--ls-caps-sm);
+      text-transform: uppercase;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .intro-more:focus { outline: none; }
+    .intro-more:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ── Welcome card ── */
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: color-mix(in srgb, var(--bg) 45%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-3) var(--ease-out);
+    }
+    .welcome-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .welcome-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      z-index: 221;
+      display: flex;
+      flex-direction: column;
+      width: min(92vw, 32rem);
+      max-height: 86vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elev-3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-3) var(--ease-out),
+                  transform var(--dur-3) var(--ease-spring);
+    }
+    .welcome-card.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .welcome-card:focus { outline: none; }
+
+    .welcome-title {
+      flex: none;
+      padding: var(--sp-5) var(--sp-5) var(--sp-3);
+      font-family: 'EB Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: var(--lh-tight);
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .welcome-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 var(--sp-5);
+      font-size: 0.95rem;
+    }
+    .welcome-body p { margin-bottom: var(--sp-3); line-height: var(--lh-body); }
+    .welcome-body strong { font-weight: 600; }
+    .welcome-body em { font-style: italic; }
+
+    .welcome-actions {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      padding: var(--sp-4) var(--sp-5) var(--sp-5);
+    }
+    .welcome-btn {
+      width: 100%;
+      padding: var(--sp-3) var(--sp-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background var(--dur-2),
+                  color var(--dur-2),
+                  border-color var(--dur-2),
+                  transform var(--dur-1);
+    }
+    @media (hover: hover) {
+      .welcome-btn:hover { color: var(--accent); border-color: var(--accent); }
+    }
+    .welcome-btn:active { transform: scale(var(--press-scale)); }
+    .welcome-btn:focus { outline: none; }
+    .welcome-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+    .welcome-btn.is-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    @media (hover: hover) {
+      .welcome-btn.is-primary:hover { background: var(--accent); color: #fff; opacity: 0.92; }
+    }
+
+    @media (max-width: 640px) {
+      .intro-overlay   { padding: var(--sp-2); }
+      .intro-scroll    { padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+      .intro-acc-title { font-size: 1.15rem; }
+      .welcome-title   { font-size: 1.3rem; }
+      .welcome-body,
+      .welcome-actions { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+    }
+
+
+    /* Source text presentation. */
+    [hidden] { display:none !important; }
+    :root { --source-blue:#073763; }
+    [data-theme="dark"] { --source-blue:#96bde6; }
+    .source-black { color:var(--recitation); }
+    /* Blue notes are 12/17 of the body size (about 17px at
+       the standard 24px). The same proportion follows the reader's text-size controls. */
+    .source-blue { color:var(--source-blue); font-size:0.705882em; }
+    .source-bold { font-weight:700; }
+    .source-italic { font-style:italic; }
+    .source-underline { text-decoration:underline; }
+    .block-source .tib { white-space:pre-wrap; tab-size:4; overflow-wrap:anywhere; }
+    .source-heading { margin-top:var(--sp-6); margin-bottom:var(--sp-5); }
+    .source-heading .tib { font-weight:400; }
+    .heading-1 { border-bottom:1px solid var(--border); padding-bottom:var(--sp-4); }
+    .heading-1 .tib { font-size:2em; }
+    .heading-1 .source-blue { font-size:inherit; }
+    .heading-2 .tib { font-size:1.7em; font-weight:700; }
+    .heading-3 .tib { font-size:1.65em; font-weight:700; }
+    .heading-4 .tib,.heading-5 .tib,.heading-6 .tib { font-size:1.6em; font-weight:700; }
+    .karchak-link { color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:0.2em; }
+    .karchak-link:hover { text-decoration-color:var(--accent); }
+    .karchak-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--radius-sm); }
+    .source-blank { min-height:1em; content-visibility:visible; }
+    .has-source-art { content-visibility:visible; }
+    /* Display-only background blending keeps every original bitmap pixel intact. */
+    .source-art { mix-blend-mode:multiply; height:auto; max-width:100%; }
+    [data-theme="dark"] .source-art { filter:invert(1); mix-blend-mode:screen; }
+    .inline-art { display:inline-block; vertical-align:baseline; }
+    .standalone-art { display:block; margin:0 auto; }
+    .index-volume { border-top:1px solid var(--border); }
+    .index-volume summary { cursor:pointer; padding:0.85rem 0.5rem; color:var(--accent); font-family:'Inter',sans-serif; font-size:0.8rem; }
+    .index-volume summary:focus-visible { outline:none; box-shadow:var(--ring); }
+    .index-item { font-family:'Jomolhari',serif; font-size:1.05rem; line-height:1.9; }
+    .index-item:hover { color:var(--text); }
+    .index-item.is-current { background:var(--accent-10); color:var(--accent); font-weight:700; box-shadow:inset 3px 0 var(--accent); }
+    .index-volume.has-current:not([open]) summary { font-weight:700; background:var(--accent-10); }
+
+    /* Search shares the existing masthead height, with title above the field. */
+    .header-inner {
+      height:80px; grid-template-areas:"lead title controls" "search search search";
+      grid-template-columns:1fr auto 1fr; grid-template-rows:27px 26px;
+      row-gap:4px; align-content:center;
+    }
+    .header-title { font-size:1.4rem; }
+    .header-search {
+      grid-area:search; justify-self:center; display:flex; align-items:center;
+      width:min(100%,24rem); height:26px; border:1px solid var(--border); border-radius:var(--radius-pill);
+      background:var(--card); color:var(--text-muted); padding:0 9px; gap:6px;
+    }
+    .header-search:focus-within { border-color:var(--accent); }
+    .header-search svg { width:13px; height:13px; flex:none; }
+    .header-search input { min-width:0; flex:1; height:24px; border:0; outline:0; background:transparent;
+      color:var(--text); font:16px/1.3 'Jomolhari',serif; -webkit-user-select:text; user-select:text; }
+    .header-search input::placeholder { font:11px/24px 'Inter',sans-serif; color:var(--text-muted); }
+    .header-search input::-webkit-search-cancel-button { display:none; }
+    .header-search button,.search-panel-heading button { border:0; background:transparent; color:var(--text-muted); font:20px/1 sans-serif; cursor:pointer; }
+    .search-panel { position:fixed; z-index:65; top:var(--stack-h,116px); left:50%; transform:translateX(-50%);
+      width:min(56rem,calc(100% - 16px)); max-height:min(60vh,560px); overflow-y:auto;
+      background:var(--bg); border:1px solid var(--border); border-radius:0 0 var(--radius-md) var(--radius-md); box-shadow:var(--elev-3); }
+    .search-panel-heading { display:flex; justify-content:space-between; gap:12px; align-items:center;
+      padding:10px 14px; font:12px/1.4 'Inter',sans-serif; color:var(--text-muted); position:sticky; top:0; background:var(--bg); z-index:1; }
+    .search-result { display:grid; grid-template-columns:32px 1fr; gap:4px 10px; width:100%; border:0; border-top:1px solid var(--border);
+      background:transparent; color:var(--text); text-align:left; padding:10px 14px; cursor:pointer; }
+    .search-result:hover,.search-result:focus-visible { background:var(--accent-10); outline:2px solid var(--accent); outline-offset:-2px; }
+    .search-result-volume { grid-row:1/3; font:600 11px/1.8 'Inter',sans-serif; color:var(--accent); }
+    .search-result-title { font:700 17px/1.7 'Jomolhari',serif; }
+    .search-result-snippet { grid-column:2; font:16px/1.8 'Jomolhari',serif; overflow-wrap:anywhere; }
+    .search-result mark { color:inherit; background:var(--selection); border-radius:2px; }
+    ::highlight(search-match) { background-color:var(--selection); }
+    .content-area,.content-area * { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+    .sticky-stack button,.bottom-bar button { -webkit-user-select:none; user-select:none; }
+    html.reader-positioning,html.reader-positioning body { overflow-anchor:none; scroll-behavior:auto !important; }
+    .block.position-target { content-visibility:visible; }
+    @media(max-width:600px) {
+      .header-inner { height:73px; padding:4px 12px; column-gap:6px; }
+      .header-title { font-size:1.15rem; }
+      .intro-btn-label { display:none; }
+      .header-search { width:min(100%,20rem); }
+    }
+    @media(max-width:380px) { .header-inner { height:71px; padding:4px 8px; } .header-title { font-size:1.05rem; } }
+
+    /* One proportional row; fullscreen leaves a single reachable control. */
+    .bar-inner { display:block; max-width:36rem; }
+    .reader-toolbar { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:2px; margin:0; }
+    .reader-toolbar .bar-btn { width:100%; min-width:0; }
+    .bar-btn:disabled { opacity:0.35; cursor:default; transform:none; }
+    body.fullscreen .reader-toolbar { display:flex; width:max-content; margin-left:auto; }
+    body.fullscreen .reader-toolbar .bar-btn:not(#btnFS),
+    body.fullscreen #scrollTopBtn, body.fullscreen .page-navigation { display:none; }
+    body.fullscreen .reader-toolbar #btnFS { width:40px; }
+    .tab-syllable { font:24px/1.4 'Jomolhari',serif; width:32px; text-align:center; }
+
+    .page-navigation { position:fixed; bottom:var(--reader-bar-h,74px); left:50%; transform:translateX(-50%);
+      z-index:45; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      width:min(20rem,calc(100% - 32px)); height:36px; background:var(--bg); }
+    .page-navigation .bar-btn { width:40px; height:32px; }
+    .paged-reading .scroll-top-btn { bottom:calc(var(--reader-bar-h,74px) + 48px); }
+    .page-position { font:12px/1.5 'Inter',sans-serif; color:var(--text-muted); text-align:center; }
+    html.paged-reading, .paged-reading body { height:100%; overflow:hidden; overflow-anchor:none; }
+    .paged-reading *, .paged-reading *::before, .paged-reading *::after {
+      animation:none !important; transition:none !important; scroll-behavior:auto !important;
+    }
+    .paged-reading .content-area { position:fixed; top:var(--page-top); left:0; right:0;
+      height:var(--page-height); padding:0 16px; overflow:hidden;
+      font-size:min(var(--reader-fs),var(--page-font-cap)); }
+    .paged-reading .section-block { display:none; margin:0; }
+    .paged-reading .section-block.page-section { display:block; width:var(--page-width); height:100%;
+      column-width:var(--page-width); column-gap:32px; column-fill:auto; }
+    .paged-reading .block, .paged-reading .refrain-group { content-visibility:visible; contain-intrinsic-size:none; }
+    .paged-reading .block { break-inside:auto; }
+    .paged-reading .tib, .paged-reading .pho, .paged-reading .eng { orphans:2; widows:2; }
+    .paged-reading .source-heading { break-after:avoid-column; }
+    .paged-reading .source-art { max-height:calc(var(--page-height) - 8px); object-fit:contain; }
+    .paged-reading #scrollTopBtn { bottom:calc(var(--reader-bar-h,74px) + 44px); }
+    @media (orientation:landscape) and (max-height:480px) {
+      .paged-reading .header-inner { height:48px; grid-template-areas:"lead title search controls";
+        grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-rows:28px; column-gap:12px; }
+      .paged-reading .header-title { font-size:1.05rem; }
+      .paged-reading .intro-btn-label { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="collections.css" />
+  <link rel="stylesheet" href="split.css" />
+</head>
+
+<body>
+
+  <script>
+    /* Apply the saved theme before first paint so the loader (and app)
+       never flash the wrong theme. Full state handling lives in init(). */
+    try {
+      var __saved = JSON.parse(localStorage.getItem('pedling-reader-settings') || 'null');
+      if (__saved && __saved.readingMode === 'pages') document.documentElement.classList.add('paged-reading');
+      if (__saved && __saved.isDark) document.documentElement.setAttribute('data-theme', 'dark');
+      if (__saved && __saved.lang) document.documentElement.setAttribute('lang', __saved.lang);
+    } catch (e) {}
+  </script>
+
+
+  <div id="ykLoader" role="button" tabindex="0" data-i18n-aria="loaderEnter" aria-label="Enter — Pedling Choekhor">
+    <div class="yk-stage" id="ykStage">
+      <div class="entrance-lettering" aria-hidden="true">
+        <span lang="bo">པད་གླིང་</span>
+        <span>Pedling Choekhor</span>
+      </div>
+      <span class="yk-enter-hint" data-i18n="loaderHint">Tap or press Enter</span>
+    </div>
+  </div>
+
+  <script>
+  /* The artwork reveals on arrival. Tap, click, Enter, or Space can enter
+     immediately, including before the reveal finishes. */
+  (function () {
+    var loader = document.getElementById('ykLoader');
+    document.documentElement.style.overflow = 'hidden';
+    var entering = false;
+    function finish() {
+      document.documentElement.style.overflow = '';
+      loader.remove();
+      window.__ykLoaderDone = true;
+      if (window.openWelcome) window.openWelcome();
+    }
+    function enter() {
+      if (entering) return;
+      entering = true;
+      loader.classList.add('yk-leaving');
+      setTimeout(finish, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
+    }
+    loader.addEventListener('click', enter);
+    loader.addEventListener('keydown', e => {
+      if (e.key === 'Tab') e.preventDefault();
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); }
+    });
+    if (__saved && __saved.hasEntered) finish();
+    else loader.focus({preventScroll:true});
+  })();
+  </script>
+
+  <div class="sticky-stack" id="stickyStack">
+  <header class="app-header" id="appHeader">
+    <div class="header-inner">
+      <div class="header-lead">
+        <button type="button" class="intro-btn" id="introBtn" onclick="openIntro()"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="introOverlay"
+                data-i18n-title="introduction" data-i18n-aria="introduction"
+                title="Introduction" aria-label="Introduction">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="intro-btn-label" data-i18n="introduction">Introduction</span>
+        </button>
+      </div>
+
+      <div class="header-title-group">
+        <h1 class="collection-heading">
+        <button type="button" class="collection-btn" id="collectionBtn" onclick="toggleCollectionMenu()"
+                aria-label="Choose a volume" title="Choose a volume" aria-expanded="false" aria-controls="collectionMenu">
+          <span class="header-title" data-i18n="appTitle">Pedling Choekhor</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        </h1>
+        <div class="collection-menu" id="collectionMenu" aria-label="Volumes" hidden></div>
+      </div>
+      <form class="header-search" id="readerSearchForm" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="readerSearch" type="search" placeholder="Search all volumes" aria-label="Search all volumes"
+               aria-controls="searchPanel" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <button id="searchClear" type="button" title="Clear search" aria-label="Clear search" hidden>×</button>
+      </form>
+
+      <div class="header-controls">
+        <button class="lang-btn active" id="btnTib" hidden onclick="toggleLang('tibetan')">TIB</button>
+        <button class="lang-btn active" id="btnPho" hidden onclick="toggleLang('phonetics')">PHO</button>
+        <button class="lang-btn active" id="btnEng" hidden onclick="toggleLang('translation')">ENG</button>
+
+        <button type="button" class="help-btn" id="helpBtn" onclick="toggleHelp()"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="helpOverlay"
+                data-i18n-title="helpTitle" data-i18n-aria="helpTitle"
+                title="Help" aria-label="Help">?</button>
+
+        <button type="button" class="settings-btn" id="btnSettings" onclick="toggleSettings()"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsOverlay"
+                data-i18n-title="settings" data-i18n-aria="settings"
+                title="Settings" aria-label="Settings">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <div class="lang-select" id="langSelect" hidden>
+          <div class="lang-backdrop" onclick="closeLangMenu()"></div>
+          <button type="button" class="lang-select-btn" id="langSelectBtn"
+                  onclick="toggleLangMenu()" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg>
+            <span id="langSelectCode">EN</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar" id="tabBar">
+    <div class="tab-bar-inner">
+      <button type="button" class="tab-btn active" id="currentVolumeBtn" onclick="toggleCollectionMenu()" aria-controls="collectionMenu" aria-expanded="false">
+        <span class="tab-syllable" id="volumeTibetan" lang="bo" aria-hidden="true"></span>
+        <span id="volumeLabel"></span>
+      </button>
+      <button class="tab-btn" data-tab="INDEX" onclick="toggleIndex()" aria-expanded="false" aria-controls="indexPanel">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span data-i18n="tabIndex">Index</span>
+      </button>
+      <span class="tab-indicator" id="tabIndicator"></span>
+    </div>
+  </nav>
+  </div>
+
+  <section id="searchPanel" class="search-panel" aria-label="Search results" hidden>
+    <div class="search-panel-heading"><span id="searchStatus" role="status" aria-live="polite"></span>
+      <button type="button" onclick="closeSearch(true)" aria-label="Close search results">×</button></div>
+    <div id="searchResults"></div>
+  </section>
+
+  <div class="index-backdrop" id="indexBackdrop" onclick="toggleIndex()"></div>
+  <div class="index-panel" id="indexPanel" inert>
+    <p id="offlineStatus" class="offline-status" role="status" aria-live="polite">Downloading all volumes for offline reading…</p>
+    <button type="button" id="offlineRetry" class="split-ctrl-btn" hidden>Retry offline download</button>
+    <div class="index-inner" id="indexList">
+      </div>
+  </div>
+
+  <div class="volume-error" role="alert" id="volumeError" hidden><span></span><button type="button">Retry</button></div>
+  <div class="content-area" id="contentArea"><p class="loading-text" role="status">Loading the volume…</p></div>
+
+  <section class="split-workspace" id="splitWorkspace" aria-label="Split screen reader" hidden>
+    <div class="split-toolbar">
+      <div class="split-toolbar-group">
+        <button type="button" class="split-ctrl-btn" id="btnSplitSwap" onclick="swapSplitPanes()" title="Swap panes">⇄ Swap</button>
+        <button type="button" class="split-ctrl-btn is-accent" id="btnFindSelection" onclick="matchSelectedPassageInOtherPane()" hidden>Find in other pane</button>
+      </div>
+      <div class="split-toolbar-group">
+        <span class="split-search-summary" id="splitSearchSummary" role="status" aria-live="polite"></span>
+        <button type="button" class="split-ctrl-btn" id="btnSplitClose" onclick="closeSplitMode()" title="Exit split screen" aria-label="Exit split screen">✕ Exit split</button>
+      </div>
+    </div>
+    <div class="split-panes" id="splitPanes" data-orientation="vertical">
+      <div class="split-pane is-active" id="splitPaneA" onclick="setActiveSplitPane('A')">
+        <div class="split-pane-header" id="splitPaneHeaderA">
+          <span class="split-pane-badge">Pane 1</span>
+          <select class="split-text-select volume-select" id="splitVolumeA" aria-label="Volume for Pane 1" onchange="setSplitPaneVolume('A', this.value)"></select>
+          <select class="split-text-select" id="splitSelectA" aria-label="Select text for Pane 1" onchange="setSplitPaneSection('A', this.value)"></select>
+          <div class="split-match-nav" id="splitMatchNavA" hidden>
+            <span class="split-match-count" id="splitMatchCountA">0</span>
+            <button type="button" class="split-match-btn" onclick="stepSplitMatch('A', -1)" title="Previous match in Pane 1" aria-label="Previous match in Pane 1">‹</button>
+            <button type="button" class="split-match-btn" onclick="stepSplitMatch('A', 1)" title="Next match in Pane 1" aria-label="Next match in Pane 1">›</button>
+          </div>
+        </div>
+        <div class="split-pane-body" id="splitPaneBodyA"></div>
+      </div>
+      <div class="split-divider" id="splitDivider" role="separator" tabindex="0" aria-label="Resize split panes" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" title="Drag to resize · Double-click to reset"></div>
+      <div class="split-pane" id="splitPaneB" onclick="setActiveSplitPane('B')">
+        <div class="split-pane-header" id="splitPaneHeaderB">
+          <span class="split-pane-badge">Pane 2</span>
+          <select class="split-text-select volume-select" id="splitVolumeB" aria-label="Volume for Pane 2" onchange="setSplitPaneVolume('B', this.value)"></select>
+          <select class="split-text-select" id="splitSelectB" aria-label="Select text for Pane 2" onchange="setSplitPaneSection('B', this.value)"></select>
+          <div class="split-match-nav" id="splitMatchNavB" hidden>
+            <span class="split-match-count" id="splitMatchCountB">0</span>
+            <button type="button" class="split-match-btn" onclick="stepSplitMatch('B', -1)" title="Previous match in Pane 2" aria-label="Previous match in Pane 2">‹</button>
+            <button type="button" class="split-match-btn" onclick="stepSplitMatch('B', 1)" title="Next match in Pane 2" aria-label="Next match in Pane 2">›</button>
+          </div>
+        </div>
+        <div class="split-pane-body" id="splitPaneBodyB"></div>
+      </div>
+    </div>
+  </section>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" data-i18n-title="scrollTop" data-i18n-aria="scrollTop" title="Beginning of this title; tap again for the previous title" aria-label="Beginning of this title; tap again for the previous title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <nav class="page-navigation" id="pageNavigation" aria-label="Page navigation" hidden>
+    <button type="button" class="bar-btn" id="btnPreviousPage" onclick="turnReadingPage(-1)" title="Previous page" aria-label="Previous page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <span class="page-position" id="pagePosition" role="status" aria-live="polite" aria-atomic="true"></span>
+    <button type="button" class="bar-btn" id="btnNextPage" onclick="turnReadingPage(1)" title="Next page" aria-label="Next page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </nav>
+  <div class="bottom-bar">
+    <div class="bar-inner">
+      <div class="bar-group reader-toolbar">
+        <button class="bar-btn" onclick="changeSpeed(-1)" data-i18n-title="barSlower" data-i18n-aria="barSlower" title="Slower" aria-label="Slower">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="bar-btn" id="btnPlay" onclick="toggleAutoScroll()" data-i18n-title="barPlayPause" data-i18n-aria="barPlayPause" title="Play/Pause" aria-label="Play/Pause">
+          <svg id="iconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="iconPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="bar-btn" onclick="changeSpeed(1)" data-i18n-title="barFaster" data-i18n-aria="barFaster" title="Faster" aria-label="Faster">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" class="bar-btn" id="btnPage" onclick="toggleReadingMode()" aria-pressed="false" data-i18n-title="barPages" data-i18n-aria="barPages" title="Page turning mode" aria-label="Page turning mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        </button>
+
+        <button class="bar-btn" id="btnFS" onclick="toggleFullScreen()" data-i18n-title="barFullscreen" data-i18n-aria="barFullscreen" title="Fullscreen" aria-label="Fullscreen">
+          <svg id="iconFSEnter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg id="iconFSExit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button class="bar-btn" id="btnTilt" onclick="toggleTiltScroll()" data-i18n-title="barTilt" data-i18n-aria="barTilt" title="Tilt scroll" aria-label="Tilt scroll">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button class="bar-btn" id="btnTheme" onclick="toggleTheme()" data-i18n-title="barTheme" data-i18n-aria="barTheme" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="bar-btn" onclick="changeFontSize(-1)" data-i18n-title="barSmaller" data-i18n-aria="barSmaller" title="Smaller text" aria-label="Smaller text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button class="bar-btn" onclick="changeFontSize(1)" data-i18n-title="barLarger" data-i18n-aria="barLarger" title="Larger text" aria-label="Larger text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       HELP OVERLAY — filled in by layoutHelp() each time it
+       opens, emptied each time it closes. Nothing inside is
+       authored here, because which controls are on screen
+       depends on the tab, the scroll position and whether
+       the app is in fullscreen.
+       ══════════════════════════════════════════════════════ -->
+  <div class="help-overlay" id="helpOverlay" role="dialog" aria-modal="true"
+       data-i18n-aria="helpTitle" aria-label="Help" hidden>
+    <button type="button" class="help-dismiss" id="helpDismiss" onclick="closeHelp()"
+            data-i18n-aria="helpDismiss" aria-label="Tap anywhere to close"></button>
+    <svg class="help-wires" id="helpWires" width="100%" height="100%" aria-hidden="true"></svg>
+    <div class="help-labels" id="helpLabels" aria-hidden="true"></div>
+    <div class="help-hint" id="helpHint" data-i18n="helpDismiss" aria-hidden="true">Tap anywhere to close</div>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay" hidden>
+    <button type="button" class="settings-dismiss" onclick="closeSettings(true)" aria-label="Close settings"></button>
+    <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <h2 class="settings-title" id="settingsTitle" data-i18n="settings">Settings</h2>
+        <button type="button" class="settings-close" id="settingsClose" onclick="closeSettings(true)" title="Close" aria-label="Close settings">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <label class="settings-label" for="sourceFolios">Source folios</label>
+            <span class="settings-desc">Show PDF page numbers and marginal text</span>
+          </div>
+          <input id="sourceFolios" type="checkbox" onchange="setSourceFolios(this.checked)">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <label class="settings-label" for="splitMasterToggle">Split screen</label>
+            <span class="settings-desc">Browse two texts side by side with cross-pane search highlighting</span>
+          </div>
+          <label class="settings-switch">
+            <input type="checkbox" id="splitMasterToggle" onchange="setSplitEnabled(this.checked)" />
+            <span class="settings-slider"></span>
+          </label>
+        </div>
+        <div class="settings-sub" id="splitSettingsOptions" hidden>
+          <div class="settings-group">
+            <span class="settings-group-label">Orientation</span>
+            <div class="settings-segmented" role="radiogroup" aria-label="Split orientation">
+              <button type="button" class="settings-seg-btn" data-split-orient="auto" onclick="setSplitOrientation('auto')">Auto</button>
+              <button type="button" class="settings-seg-btn" data-split-orient="vertical" onclick="setSplitOrientation('vertical')">Side-by-Side</button>
+              <button type="button" class="settings-seg-btn" data-split-orient="horizontal" onclick="setSplitOrientation('horizontal')">Top / Bottom</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-group-label">Split divider</span>
+            <div class="settings-segmented" role="radiogroup" aria-label="Split divider mode">
+              <button type="button" class="settings-seg-btn" data-split-divider="fixed" onclick="setSplitDividerMode('fixed')">50% Fixed</button>
+              <button type="button" class="settings-seg-btn" data-split-divider="draggable" onclick="setSplitDividerMode('draggable')">Draggable</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <span class="settings-group-label">Text size</span>
+            <div class="settings-segmented" role="radiogroup" aria-label="Split text sizing">
+              <button type="button" class="settings-seg-btn" data-split-sizing="optimal" onclick="setSplitTextSizing('optimal')">Optimal</button>
+              <button type="button" class="settings-seg-btn" data-split-sizing="free" onclick="setSplitTextSizing('free')">Free size</button>
+            </div>
+            <span class="settings-desc">Optimal adapts to pane width; Free size uses the bottom + / − controls.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       INTRODUCTION — About the Text and How to Use, each
+       showing its opening lines until it is expanded. The
+       prose itself lives in INTRO_L10N and is drawn in by
+       buildIntro(), so a language switch redraws the sheet
+       rather than leaving the previous edition behind.
+       ══════════════════════════════════════════════════════ -->
+  <div class="intro-overlay" id="introOverlay" hidden>
+    <button type="button" class="intro-dismiss" onclick="closeIntro()"
+            data-i18n-aria="introDismiss" aria-label="Tap outside to close"></button>
+
+    <div class="intro-sheet" role="dialog" aria-modal="true" aria-labelledby="introHeadTitle">
+      <div class="intro-head">
+        <button type="button" class="intro-close" id="introClose" onclick="closeIntro()"
+                data-i18n-title="close" data-i18n-aria="introCloseBtn"
+                title="Close" aria-label="Close introduction">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="intro-head-title" id="introHeadTitle" data-i18n="introduction">Introduction</span>
+      </div>
+
+      <div class="intro-scroll" id="introScroll">
+        <section class="intro-acc" id="introAbout">
+          <button type="button" class="intro-acc-head" onclick="toggleIntroSection('introAbout')"
+                  aria-expanded="false" aria-controls="introAboutBody">
+            <span class="intro-acc-title" data-i18n="introAbout">About the Text</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="intro-preview" id="introAboutPreview" aria-hidden="true"></div>
+          <div class="intro-body" id="introAboutBody"></div>
+          <button type="button" class="intro-more" onclick="toggleIntroSection('introAbout')">Read more</button>
+        </section>
+
+        <section class="intro-acc" id="introHow">
+          <button type="button" class="intro-acc-head" onclick="toggleIntroSection('introHow')"
+                  aria-expanded="false" aria-controls="introHowBody">
+            <span class="intro-acc-title" data-i18n="introHowTo">How to Use</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="intro-preview" id="introHowPreview" aria-hidden="true"></div>
+          <div class="intro-body" id="introHowBody"></div>
+          <button type="button" class="intro-more" onclick="toggleIntroSection('introHow')">Read more</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       WELCOME CARD — shown once the entrance animation has
+       cleared, before the liturgy is read. Three ways on:
+       the long introduction, How to Use, or straight to
+       the text.
+       ══════════════════════════════════════════════════════ -->
+  <div class="welcome-backdrop" id="welcomeBackdrop" onclick="closeWelcome()"></div>
+  <div class="welcome-card" id="welcomeCard" role="dialog" aria-modal="true"
+       aria-labelledby="welcomeTitle" tabindex="-1">
+    <div class="welcome-title" id="welcomeTitle">Choose a volume</div>
+    <div class="welcome-body" id="welcomeBody"></div>
+    <div class="welcome-collections">
+      <select class="volume-select" id="welcomeVolume" aria-label="Volume to read"></select>
+    </div>
+    <div class="welcome-actions">
+      <button type="button" class="welcome-btn" onclick="welcomeGo('about')" data-i18n="welcomeReadFull">Read the full introduction</button>
+      <button type="button" class="welcome-btn" onclick="welcomeGo('howTo')" data-i18n="introHowTo">How to Use</button>
+      <button type="button" class="welcome-btn is-primary" onclick="chooseWelcomeVolume()" data-i18n="welcomeProceed">Proceed to the Text</button>
+    </div>
+  </div>
+
+
+
+<script src="content/volumes.js" defer></script>
+<script src="search-text.js" defer></script>
+<script src="collections.js" defer></script>
+<script src="gestures.js" defer></script>
+<script src="app.js" defer></script>
+<script src="split.js" defer></script>
+
+</body>
+</html>

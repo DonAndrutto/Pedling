@@ -1,0 +1,10 @@
+{
+  "name": "pedling-reader",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-offline.cjs",
+    "dev": "node tests/server.cjs",
+    "test": "node tests/reader.cjs && node tests/gestures.cjs"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

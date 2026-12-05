@@ -59,10 +59,12 @@ async function main() {
     await page.setViewportSize({width:1100,height:780});
     await page.locator('#readerSearch').fill(phrase);
     await page.waitForFunction(tab => searchResults.some(row => row.tab === tab), last.id, {timeout:120000});
-    const result = page.locator('.search-result').filter({has:page.locator('.search-result-volume',{hasText:last.label})}).first();
+    const lastCode = last.id.slice(1) + ' ' + last.tibetan;
+    const result = page.locator('.search-result').filter({has:page.locator('.search-result-volume',{hasText:lastCode})}).first();
     await result.click();
     await ready();
     await page.locator('#btnSettings').click();
+    await page.locator('#textLayout').selectOption('folios');
     await page.locator('#sourceFolios').check();
     await page.locator('label[for="splitMasterToggle"]').click();
     await page.locator('#settingsClose').click();

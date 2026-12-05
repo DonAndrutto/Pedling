@@ -1,10 +1,12 @@
 # Pedling Choekhor
 
-Read the 32 numbered Tibetan volumes of the collected termas of Pema Lingpa. The digital edition follows the supplied PDFs across 21,176 physical pages. The separately published E and Wam volumes are available in Ewam. [Open the Pedling reader](https://donandrutto.github.io/Pedling/) · [Ewam](https://github.com/DonAndrutto/Ewam)
+Read the 32 numbered Tibetan volumes of the collected termas of Pema Lingpa. The digital edition follows the supplied PDFs across 21,176 physical pages. The separately published E and Wam volumes are available in Ewam. [Open the Pedling reader](https://donandrutto.github.io/Pedling/) · [Open the Ewam reader](https://ewam.arybszleger.com)
 
 ## Reading
 
-Choose a volume on first entry. The title menu switches volumes and the **Index** opens Tibetan headings directly. The index contains 1,112 sections. The printed opening catalogues link to 1,038 of them. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes. **Source folios** in Settings shows the original marginal legends and PDF page numbers alongside the text.
+Choose a volume by number, Tibetan letter and subject. Each subject comes from the volume’s opening catalogue, including the revelation site when the source names one. The **Index** and the split-screen selectors use the Tibetan title where the source supplies one. The index contains 1,112 sections, of which 1,038 are linked from the printed opening catalogues. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes.
+
+**Continuous text** joins a work across its printed folios. Running ornaments drop out of a continued passage, and portrait captions appear with their figures. A search can find a phrase that crosses a folio boundary. **Source folios** displays the original page divisions and opening marks. In this view, **Folio labels** can show the page number and original marginal text. Where the printed pagination differs from the PDF page number, the page number’s tooltip gives the printed value. The layout choice applies to scrolling, page turning and split screen.
 
 The reader keeps a place in each volume. Use scrolling, automatic scrolling, or page turning, adjust the type size, switch theme, enter fullscreen, or read two texts side by side. Select an illustration or hand-lettered excerpt to enlarge it. The installable app downloads the edition for offline use on the first connected visit. The Index shows when the download has finished.
 

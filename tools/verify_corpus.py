@@ -7,6 +7,7 @@ from pathlib import Path
 import unicodedata
 
 from sources import numbered_volumes
+from volume_subjects import volume_subject
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,9 @@ def check_volume(volume, sources, extracted, assets):
     vid = volume["id"]
     sections = json.loads((ROOT / volume["file"]).read_text(encoding="utf-8"))
     blocks = [block for section in sections for block in section["blocks"]]
+    opening = "".join(run.get("text", "") for run in blocks[0]["runs"])
+    require(volume["subject"] == volume_subject(int(vid[1:]), volume["tibetan"], opening),
+            f"{vid}: volume subject differs from the opening catalogue")
     index = [(row["sectionIdx"], row["title"], row["bid"]) for row in volume["index"]]
     require(index == [(i, s["title"], s["blocks"][0]["id"]) for i, s in enumerate(sections)],
             f"{vid}: index differs from printed section starts")

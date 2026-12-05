@@ -2320,8 +2320,7 @@
   <nav class="tab-bar" id="tabBar">
     <div class="tab-bar-inner">
       <button type="button" class="tab-btn active" id="currentVolumeBtn" onclick="toggleCollectionMenu()" aria-controls="collectionMenu" aria-expanded="false">
-        <span class="tab-syllable" id="volumeTibetan" lang="bo" aria-hidden="true"></span>
-        <span id="volumeLabel"></span>
+        <span id="volumeLabel" lang="bo"></span>
       </button>
       <button class="tab-btn" data-tab="INDEX" onclick="toggleIndex()" aria-expanded="false" aria-controls="indexPanel">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
@@ -2467,9 +2466,16 @@
       </div>
       <div class="settings-body">
         <div class="settings-row">
+          <label class="settings-label" for="textLayout">Text layout</label>
+          <select class="volume-select" id="textLayout" onchange="setTextLayout(this.value)">
+            <option value="continuous">Continuous text</option>
+            <option value="folios">Source folios</option>
+          </select>
+        </div>
+        <div class="settings-row" id="folioOptions">
           <div class="settings-row-text">
-            <label class="settings-label" for="sourceFolios">Source folios</label>
-            <span class="settings-desc">Show PDF page numbers and marginal text</span>
+            <label class="settings-label" for="sourceFolios">Folio labels</label>
+            <span class="settings-desc">Show the page number and marginal text</span>
           </div>
           <input id="sourceFolios" type="checkbox" onchange="setSourceFolios(this.checked)">
         </div>
@@ -2584,6 +2590,7 @@
 
 <script src="content/volumes.js" defer></script>
 <script src="search-text.js" defer></script>
+<script src="text-flow.js" defer></script>
 <script src="collections.js" defer></script>
 <script src="gestures.js" defer></script>
 <script src="app.js" defer></script>

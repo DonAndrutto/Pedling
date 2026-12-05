@@ -1,44 +1,74 @@
-// Load and search the collection off the UI thread. Keep only passage text and
-// jump targets, so changing a query never lays out additional reader volumes.
-importScripts('search-text.js');
+// Search the same work/paragraph boundaries and variant spelling seen by the reader.
+importScripts('search-text.js', 'text-flow.js');
 const byVolume = new Map();
-let currentJob = 0;
+let currentJob = 0, currentLayout = '';
 
-async function indexVolume({id, file}) {
+function groupRecord(parts, section, tab) {
+  let text = '';
+  const positions = [];
+  for (const {block, separator, text:portion} of parts) {
+    const words = compactSearch(portion);
+    if (!words) continue;
+    if (text) text += separator;
+    positions.push({bid:block.id, start:text.length});
+    text += words;
+  }
+  return {text, folded:text.toLocaleLowerCase(), positions, title:section.title, tab, heading:!!parts[0].block.heading};
+}
+
+async function indexVolume({id, file}, layout) {
   if (byVolume.has(id)) return byVolume.get(id);
   const task = (async () => {
     const response = await fetch(file);
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    const records = [];
+    const groups = [];
     for (const section of await response.json()) {
-      for (const block of section.blocks) {
-        const text = compactSearch(block.runs.map(run => run.text || '').join(''));
-        if (text) records.push({bid:block.id, tab:id, title:section.title, text,
-          folded:text.toLocaleLowerCase(), heading:!!block.heading});
+      for (const parts of readingParagraphs(section.blocks, layout)) {
+        const group = groupRecord(parts, section, id);
+        if (group.positions.length) groups.push(group);
+        if (layout === 'continuous') for (const {block} of parts) {
+          const caption = block.runs.filter(captionRun).map(run => run.text).join('');
+          if (caption) groups.push(groupRecord([{block, text:caption, separator:''}], section, id));
+        }
       }
     }
-    return records;
-  })().catch(error => { byVolume.delete(id); throw error; });
+    return groups;
+  })();
   byVolume.set(id, task);
-  return task;
+  try { return await task; }
+  catch (error) {
+    if (byVolume.get(id) === task) byVolume.delete(id);
+    throw error;
+  }
 }
 
 self.onmessage = async ({data}) => {
-  const {job, query, limit, volumes} = data;
+  const {job, query, limit, volumes, layout} = data;
   currentJob = job;
+  if (layout !== currentLayout) { byVolume.clear(); currentLayout = layout; }
   let total = 0;
   const headings = [], passages = [];
   try {
     for (let i = 0; i < volumes.length; i++) {
-      const entries = await indexVolume(volumes[i]);
+      const groups = await indexVolume(volumes[i], layout);
       if (currentJob !== job) return;
-      for (const record of entries) {
-        if (!record.folded.includes(query)) continue;
-        total++;
-        const group = record.heading ? headings : passages;
-        if (group.length < limit) {
-          const {tab, bid, title, text} = record;
-          group.push({tab, bid, title, text});
+      for (const group of groups) {
+        const {positions, folded, text, tab, title} = group;
+        let index = 0, at = folded.indexOf(query);
+        while (at !== -1) {
+          while (index + 1 < positions.length && positions[index + 1].start <= at) index++;
+          total++;
+          const list = group.heading ? headings : passages;
+          if (list.length < limit) {
+            const before = Math.max(0, at - 48);
+            const end = at + query.length + 78;
+            list.push({bid:positions[index].bid, tab, title,
+              text:(before ? '…' : '') + text.slice(before, end) + (end < text.length ? '…' : '')});
+          }
+          // Return each source passage once, including a match that extends
+          // from the end of that folio into the next.
+          if (++index >= positions.length) break;
+          at = folded.indexOf(query, positions[index].start);
         }
       }
       self.postMessage({job, progress:i + 1});

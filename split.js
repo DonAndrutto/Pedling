@@ -284,10 +284,8 @@ function populatePaneControls(paneKey) {
   if (!select) return;
   const sections = (window.TABS_DATA && window.TABS_DATA[pane.tab]) || [];
   select.innerHTML = sections.map((sec, idx) => {
-    const title = typeof indexTitle === 'function' ? indexTitle(sec) : (sec.title || ('Text ' + (idx + 1)));
-    const shortTitle = title.length > 56 ? title.slice(0, 56) + '…' : title;
-    return '<option value="' + idx + '"' + (idx === pane.sectionIdx ? ' selected' : '') + '>' +
-      esc((idx + 1) + '. ' + shortTitle) + '</option>';
+    return '<option lang="bo" value="' + idx + '"' + (idx === pane.sectionIdx ? ' selected' : '') + '>' +
+      esc(sec.title) + '</option>';
   }).join('');
 }
 
@@ -324,20 +322,7 @@ async function renderSplitPane(paneKey, opts = {}) {
     html += '<div class="section-heading" lang="bo">' + esc(secTitle) + '</div>';
   }
 
-  let j = 0;
-  while (j < blocks.length) {
-    if (blocks[j].repeated) {
-      html += '<div class="refrain-group">' + (typeof refrainMarker === 'function' ? refrainMarker() : '');
-      while (j < blocks.length && blocks[j].repeated) {
-        html += renderSplitBlock(blocks[j], paneKey);
-        j++;
-      }
-      html += '</div>';
-    } else {
-      html += renderSplitBlock(blocks[j], paneKey);
-      j++;
-    }
-  }
+  html += renderSectionBlocks(blocks, paneKey);
   html += '</div>';
 
   const hasPrev = pane.sectionIdx > 0;
@@ -354,8 +339,27 @@ async function renderSplitPane(paneKey, opts = {}) {
   if (!opts.keepScroll) body.scrollTop = 0;
 }
 
-function renderSplitBlock(b, paneKey) {
-  const raw = renderBlock(b);
+function captureSplitPlace(key) {
+  const body = document.getElementById('splitPaneBody' + key);
+  const top = body.getBoundingClientRect().top + 2;
+  const block = Array.from(body.querySelectorAll('.block[data-bid]')).find(el => el.getBoundingClientRect().bottom > top);
+  if (!block) return null;
+  const range = textRangeAtLine(block, top);
+  return {bid:block.dataset.bid, offset:sourceOffset(block, range),
+    relativeTop:(range || block).getBoundingClientRect().top - top};
+}
+
+function restoreSplitPlace(key, place) {
+  if (!place) return;
+  const body = document.getElementById('splitPaneBody' + key);
+  const block = document.getElementById('split-' + key + '-' + place.bid);
+  if (!block) return;
+  const target = sourceRange(block, place.offset) || block;
+  body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 2 - place.relativeTop;
+}
+
+function renderSplitBlock(b, paneKey, skip) {
+  const raw = renderBlock(b, skip);
   const prefixedId = 'split-' + paneKey + '-' + b.id;
   return raw
     .replace('id="' + b.id + '"', 'id="' + prefixedId + '"')
@@ -420,7 +424,8 @@ async function jumpSplitPaneToBlock(paneKey, tab, bid, query = '') {
       refreshSplitHighlights(q);
       const pState = splitMatchState[paneKey];
       if (targetBlock && pState.ranges.length) {
-        const matchIdx = pState.ranges.findIndex(r => targetBlock.contains(r.startContainer));
+        const matchIdx = pState.ranges.findIndex(r => targetBlock.contains(r.startContainer) ||
+          r.startContainer.parentElement.closest('[data-figure-for]')?.dataset.figureFor === targetBlock.id);
         if (matchIdx >= 0) {
           pState.index = matchIdx;
           applySplitHighlightRanges();
@@ -546,7 +551,7 @@ function findAllRangesInRoot(root, query, loose = false) {
 function collectPaneMatches(paneKey, query) {
   const body = document.getElementById('splitPaneBody' + paneKey);
   if (!body || !query) return [];
-  const roots = body.querySelectorAll('.tib');
+  const roots = body.querySelectorAll('.flow-paragraph, .flow-caption, .tib:not(.flow-paragraph .tib)');
   let ranges = [];
   roots.forEach(root => {
     const found = findAllRangesInRoot(root, query, false);

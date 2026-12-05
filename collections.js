@@ -27,7 +27,14 @@ async function loadVolume(id) {
   return pendingVolumes.get(id);
 }
 
-function tabLabel(tab) { return volumeById.get(tab).label; }
+function tabLabel(tab) {
+  const volume = volumeById.get(tab);
+  return volume.id.slice(1) + ' ' + volume.tibetan;
+}
+
+function volumeTitle(volume) {
+  return tabLabel(volume.id) + ' - ' + volume.subject;
+}
 function showVolumeError(tab, startup = false) {
   const bar = document.getElementById('volumeError');
   bar.hidden = false;
@@ -44,19 +51,41 @@ function positionSnapshot() {
   if (!readerReady || restoringPosition || parkFrame || !trackedBlockNodes.length) return null;
   const anchor = captureReadingAnchor();
   if (!anchor?.block.dataset.bid) return null;
-  const root = anchor.block.querySelector('.tib');
-  let offset = 0;
-  if (root && anchor.range && root.contains(anchor.range.startContainer)) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (node === anchor.range.startContainer) { offset += anchor.range.startOffset; break; }
-      offset += node.length;
-    }
-  }
-  return {tab:state.activeTab, bid:anchor.block.dataset.bid, offset,
+  return {tab:state.activeTab, bid:anchor.block.dataset.bid, offset:sourceOffset(anchor.block, anchor.range),
     relativeTop:anchor.top - readerLine(),
     start:state.readingMode === 'scroll' && scrollY < 1};
+}
+
+// Bookmarks always count from the first source character, including an
+// opening ornament that may be suppressed in continuous text.
+function sourceOffset(block, range) {
+  const span = range?.startContainer.parentElement?.closest('[data-source-start]');
+  if (!span) return Number(block.dataset.sourceSkip || 0);
+  const prefix = document.createRange();
+  prefix.selectNodeContents(span);
+  prefix.setEnd(range.startContainer, range.startOffset);
+  return Number(span.dataset.sourceStart) + prefix.toString().length;
+}
+
+function sourceRange(block, offset) {
+  offset = Math.max(0, Number(offset) || 0);
+  const roots = [block];
+  const figure = block.closest('.section-block')?.querySelector('[data-figure-for="' + block.id + '"]');
+  if (figure && !block.contains(figure)) roots.push(figure);
+  let firstVisible = null;
+  for (const root of roots) {
+    for (const span of root.querySelectorAll('[data-source-start]')) {
+      const start = Number(span.dataset.sourceStart);
+      const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+      let pos = start, node;
+      while ((node = walker.nextNode())) {
+        if (!firstVisible) firstVisible = node;
+        if (offset >= pos && offset < pos + node.length) return characterRange(node, offset - pos);
+        pos += node.length;
+      }
+    }
+  }
+  return firstVisible ? characterRange(firstVisible, 0) : null;
 }
 
 function rememberPosition() {
@@ -87,16 +116,7 @@ function restoreCollectionPosition() {
     return;
   }
   restoringPosition = true;
-  const root = block.querySelector('.tib');
-  let range = null;
-  if (root) {
-    let offset = Math.max(0, Number(position.offset) || 0), node;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while ((node = walker.nextNode())) {
-      if (offset < node.length) { range = characterRange(node, offset); break; }
-      offset -= node.length;
-    }
-  }
+  const range = sourceRange(block, position.offset);
   const relativeTop = Number.isFinite(position.relativeTop) ? position.relativeTop : 0;
   holdReadingPosition({block, range, top:readerLine() + relativeTop}, () => {
     restoringPosition = false;
@@ -110,11 +130,14 @@ function setupVolumePickers() {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.volume = volume.id;
-    button.textContent = volume.label + '  ' + volume.tibetan;
+    button.lang = 'bo';
+    button.textContent = volumeTitle(volume);
     button.onclick = () => switchTab(volume.id, {restore:true});
     menu.append(button);
     for (const id of ['welcomeVolume','splitVolumeA','splitVolumeB']) {
-      document.getElementById(id).add(new Option(button.textContent, volume.id));
+      const option = new Option(button.textContent, volume.id);
+      option.lang = 'bo';
+      document.getElementById(id).add(option);
     }
   }
   document.getElementById('welcomeVolume').value = state.activeTab;
@@ -125,9 +148,10 @@ function syncCollectionChrome() {
   const button = document.getElementById('currentVolumeBtn');
   button.dataset.tab = volume.id;
   button.classList.add('active');
-  document.getElementById('volumeTibetan').textContent = volume.tibetan;
-  document.getElementById('volumeLabel').textContent = volume.label;
-  document.getElementById('collectionBtn').setAttribute('aria-label','Choose a volume · ' + volume.label);
+  const title = volumeTitle(volume);
+  document.getElementById('volumeLabel').textContent = title;
+  button.title = title;
+  document.getElementById('collectionBtn').setAttribute('aria-label','Choose a volume · ' + title);
   document.querySelectorAll('#collectionMenu button').forEach(item =>
     item.setAttribute('aria-pressed', String(item.dataset.volume === volume.id)));
   const input = document.getElementById('readerSearch');
@@ -135,11 +159,38 @@ function syncCollectionChrome() {
   input.setAttribute('aria-label', input.placeholder);
 }
 
+function syncTextLayoutControls() {
+  const folios = state.textLayout === 'folios';
+  document.getElementById('textLayout').value = state.textLayout;
+  document.getElementById('folioOptions').hidden = !folios;
+  document.documentElement.classList.toggle('with-source-folios', folios && state.showSourceFolios);
+}
+
+async function setTextLayout(layout) {
+  if (!['folios','continuous'].includes(layout) || layout === state.textLayout) return;
+  const split = isSplitMode();
+  const positions = split ? ['A','B'].map(captureSplitPlace) : [];
+  if (!split) rememberPosition();
+  state.textLayout = layout;
+  syncTextLayoutControls();
+  saveState();
+  if (!readerReady) return;
+  renderContent({animate:false});
+  if (split) {
+    await Promise.all(['A','B'].map(async (key, index) => {
+      await renderSplitPane(key);
+      restoreSplitPlace(key, positions[index]);
+    }));
+    if (searchQuery) refreshSplitHighlights(searchQuery);
+  } else restoreCollectionPosition();
+  if (!document.getElementById('searchPanel').hidden) runSearch();
+}
+
 function setSourceFolios(show) {
   const anchor = readerReady ? captureReadingAnchor() : null;
   state.showSourceFolios = !!show;
   document.getElementById('sourceFolios').checked = !!show;
-  document.documentElement.classList.toggle('with-source-folios', !!show);
+  document.documentElement.classList.toggle('with-source-folios', state.textLayout === 'folios' && !!show);
   saveState();
   invalidateGeometry();
   if (anchor) holdReadingPosition(anchor);

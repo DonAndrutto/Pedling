@@ -47,6 +47,25 @@ def horizontal_spans(page):
             for span in line["spans"]]
 
 
+def caption_origins(page, spans):
+    """Find the seven-point legends centered just below the edition's portraits."""
+    small = [s for s in spans if 6 <= s["size"] <= 8 and s["text"].lstrip().startswith("༄")]
+    if not small:
+        return []
+    # Inspect the original rectangles individually. A portrait can overlap a
+    # separate piece of hand lettering in the published folio crop.
+    boxes = [pymupdf.Rect(im["bbox"]) for im in page.get_image_info()]
+    portraits = [b for b in boxes if b.height >= 60 and .5 * b.height <= b.width <= 1.2 * b.height]
+    origins = set()
+    for span in small:
+        left, _, right, _ = span["bbox"]
+        baseline = span["origin"][1]
+        if any(5 <= baseline - b.y1 <= 16 and abs((left + right - b.x0 - b.x1) / 2) <= 8
+               for b in portraits):
+            origins.add((round(left, 2), round(baseline, 2)))
+    return sorted(origins)
+
+
 def lettering_anchor(region, spans):
     # The typesetter reserved gaps for hand-lettered quotations on individual
     # baselines. Only insert a scan inline if its slot is clear of printed type.
@@ -111,6 +130,10 @@ def extract(source_dir, output):
                 record = {}
                 if not remaining.is_empty:
                     record = save_art(page, remaining, folder / f"p{number:04d}.webp", output, by_digest) or {}
+                    if record:
+                        captions = caption_origins(page, spans)
+                        if captions:
+                            record["captionOrigins"] = captions
                 if inline:
                     record["inline"] = inline
                 if record:

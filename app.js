@@ -107,6 +107,7 @@ function defaultState() {
     showTranslation: false,
     activeTab: VOLUMES[0].id,
     showSourceFolios: false,
+    textLayout: 'continuous',
     positions: {},
     hasEntered: false,
     scrollSpeed: 2,
@@ -127,6 +128,9 @@ function loadState() {
     if (!Number.isFinite(merged.fontSize)) merged.fontSize = d.fontSize;
     merged.fontSize = Math.max(12, Math.min(40, merged.fontSize));
     if (!['scroll', 'pages'].includes(merged.readingMode)) merged.readingMode = 'scroll';
+    if (!['folios', 'continuous'].includes(parsed.textLayout)) {
+      merged.textLayout = merged.showSourceFolios ? 'folios' : 'continuous';
+    }
     if (!LANGS[merged.lang]) merged.lang = 'en';
     return merged;
   } catch { return defaultState(); }
@@ -432,12 +436,6 @@ let currentIndexKey = '';
 let indexLocationFrame = 0;
 let indexLocationForce = false;
 
-function indexTitle(sec) {
-  // Abbreviate the navigation label only. Source paragraphs keep the full title.
-  return sectionTitle(sec).replace(/^\s*༄༅།\s*།\s*/u, '')
-    .replace(/ཞེས་\s*བྱ་བ་\s*བཞུགས་སོ[།༔]*/gu, '').trim();
-}
-
 function renderIndex() {
   const container = document.getElementById('indexList');
   let linkIndex = 0;
@@ -445,9 +443,9 @@ function renderIndex() {
     const rows = volume.index.map(entry =>
       '<button type="button" class="index-item" lang="bo" data-index-tab="' + volume.id +
       '" data-section-idx="' + entry.sectionIdx + '" onclick="jumpToIndex(' + linkIndex++ + ')">' +
-      esc(indexTitle(entry)) + '</button>').join('');
+      esc(entry.title) + '</button>').join('');
     return '<details class="index-volume" data-volume="' + volume.id + '"' + (indexExpanded[volume.id] ? ' open' : '') + '>' +
-      '<summary>' + esc(volume.label) + ' <span lang="bo">' + esc(volume.tibetan) + '</span></summary>' + rows + '</details>';
+      '<summary><span lang="bo">' + esc(volumeTitle(volume)) + '</span></summary>' + rows + '</details>';
   }).join('');
   container.innerHTML = html;
   container.querySelectorAll('details').forEach(el => {
@@ -597,6 +595,28 @@ function characterRange(node, offset) {
   return range;
 }
 
+// Also works when a settings sheet covers the glyphs or inline folios share
+// a line. Inspect only the text nodes of the one folio at the reading line.
+function textRangeAtLine(block, y) {
+  const root = block.querySelector('.tib');
+  if (!root) return null;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.length) continue;
+    const last = characterRange(node, node.length - 1).getBoundingClientRect();
+    if (!last.height || last.bottom <= y) continue;
+    let lo = 0, hi = node.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (characterRange(node, mid).getBoundingClientRect().bottom <= y) lo = mid + 1;
+      else hi = mid;
+    }
+    return characterRange(node, lo);
+  }
+  return null;
+}
+
 function captureReadingAnchor() {
   if (state.readingMode === 'pages') return capturePageAnchor();
   const area = document.getElementById('contentArea');
@@ -628,7 +648,8 @@ function captureReadingAnchor() {
       }
     }
   }
-  return {block, range:null, top:bounds.top};
+  const range = textRangeAtLine(block, y);
+  return {block, range, top:range ? range.getBoundingClientRect().top : bounds.top};
 }
 
 function holdReadingPosition(anchor, done) {
@@ -713,26 +734,7 @@ function renderContent(opts) {
     html += '<div class="section-block" id="section-' + si + '">';
     // Heading paragraphs are retained in place, never duplicated as section labels.
 
-    const blocks = sectionBlocks(sec);
-    let bi = 0, refrainN = 0;
-    while (bi < blocks.length) {
-      const b = blocks[bi];
-      if (b.variant === 'repeated') {
-        // Wrap a contiguous run of repeated lines in one refrain panel
-        let inner = '', bj = bi;
-        while (bj < blocks.length && blocks[bj].variant === 'repeated') {
-          inner += renderBlock(blocks[bj]);
-          bj++;
-        }
-        html += '<div class="refrain-group" id="refrain-' + si + '-' + (refrainN++) +
-          '" title="' + esc(t('repeatedHint')) + '">' + refrainMarker() + inner + '</div>';
-        bi = bj;
-      } else {
-        html += renderBlock(b);
-        bi++;
-      }
-    }
-
+    html += renderSectionBlocks(sectionBlocks(sec));
     html += '</div>';
   });
 
@@ -743,7 +745,9 @@ function renderContent(opts) {
     if (state.readingMode === 'pages') queuePageLayout();
   }));
   trackedSectionNodes = Array.from(area.querySelectorAll('.section-block'));
-  trackedBlockNodes = Array.from(area.querySelectorAll('.block[data-bid]'));
+  // Hidden blank versos have zero viewport rectangles even far down the
+  // document. Keep them out of the ordered boxes used for bookmark lookup.
+  trackedBlockNodes = Array.from(area.querySelectorAll('.block[data-bid]:not(.source-blank)'));
   queueIndexLocationUpdate(true);
   syncScriptToggles();
 
@@ -773,12 +777,49 @@ function renderContentPreservingPlace() {
   if (block) holdReadingPosition({block, range:null, top});
 }
 
-function renderSourceRuns(b) {
+function renderSectionBlocks(blocks, paneKey = '') {
+  const paragraphs = readingParagraphs(blocks, state.textLayout);
+  return paragraphs.map(parts => {
+    if (state.textLayout === 'continuous' && parts.length === 1 && parts[0].block.illustration && !parts[0].text.trim()) {
+      const {block} = parts[0];
+      const id = paneKey ? 'split-' + paneKey + '-' + block.id : block.id;
+      return '<div class="block has-tib" id="' + id + '" data-bid="' + block.id + '">' +
+        renderFlowFigure(block, paneKey) + '</div>';
+    }
+    const fragments = parts.map(({block, skip, separator}) => separator +
+      (paneKey ? renderSplitBlock(block, paneKey, skip) : renderBlock(block, skip))).join('');
+    const first = parts[0].block;
+    if (first.variant === 'repeated') return '<div class="refrain-group">' + refrainMarker() + fragments + '</div>';
+    if (state.textLayout === 'folios' || first.heading || first.phonetics || first.translation) return fragments;
+    // Keep the body continuous even where the printed folio puts a portrait
+    // and its caption in the middle of a sentence. Place figures at the
+    // nearer edge of this paragraph; a completed sentence closes an artwork
+    // group as soon as a following folio permits it.
+    let before = '', after = '';
+    parts.forEach(({block}, i) => {
+      if (!block.illustration || !block.runs.some(run => run.caption)) return;
+      const figure = renderFlowFigure(block, paneKey);
+      if (parts.length > 1 && i < parts.length / 2) before += figure;
+      else after += figure;
+    });
+    return before + '<div class="flow-paragraph" lang="bo">' + fragments + '</div>' + after;
+  }).join('');
+}
+
+function renderFlowFigure(block, paneKey) {
+  const bid = paneKey ? 'split-' + paneKey + '-' + block.id : block.id;
+  const caption = renderSourceRuns(block, 0, true);
+  return '<figure class="flow-figure" data-figure-for="' + bid + '">' + illustrationLink(block) +
+    (caption ? '<figcaption class="flow-caption" lang="bo">' + caption + '</figcaption>' : '') + '</figure>';
+}
+
+function renderSourceRuns(b, skip, caption = false) {
   const standalone = !b.tibetan.trim();
   const links = b.links || [];
   let offset = 0, html = '';
-  b.runs.forEach(run => {
+  b.runs.forEach((run, runIndex) => {
     if (run.image) {
+      if (caption) return;
       const art = run.image;
       const style = standalone || !Number.isFinite(run.emWidth) ? '' : ' style="width:' + run.emWidth + 'em"';
       html += '<a class="lettering-link" href="' + esc(art.src) + '" target="_blank" rel="noopener">' +
@@ -793,18 +834,28 @@ function renderSourceRuns(b) {
       run.italic ? 'source-italic' : '', run.underline ? 'source-underline' : ''].filter(Boolean).join(' ');
     const text = run.text || '';
     const end = offset + text.length;
-    const cuts = [...new Set([offset, end, ...links.flatMap(link => [link.start, link.end])
-      .filter(pos => pos > offset && pos < end)])].sort((a, b) => a - b);
+    if (state.textLayout === 'continuous' && captionRun(run, runIndex, b.runs) !== caption) { offset = end; return; }
+    const visibleStart = Math.max(offset, skip);
+    if (visibleStart >= end) { offset = end; return; }
+    const cuts = [...new Set([visibleStart, end, ...links.flatMap(link => [link.start, link.end])
+      .filter(pos => pos > visibleStart && pos < end)])].sort((a, b) => a - b);
     for (let i = 0; i < cuts.length - 1; i++) {
       const start = cuts[i], finish = cuts[i + 1];
       const link = links.find(item => item.start <= start && start < item.end);
-      if (link && start === link.start) {
+      if (link && start === Math.max(skip, link.start)) {
         const tab = link.target.split('-')[0];
         html += '<a class="karchak-link" href="#' + link.target + '" data-target-bid="' + link.target +
           '" onclick="event.preventDefault(); jumpToSource(\'' + tab + '\',\'' + link.target + '\')">';
       }
       const scale = !blue && Number.isFinite(run.scale) ? ' style="font-size:' + run.scale + 'em"' : '';
-      html += '<span class="' + cls + '"' + scale + '>' + esc(text.slice(start - offset, finish - offset)) + '</span>';
+      let piece = esc(text.slice(start - offset, finish - offset));
+      if (state.textLayout === 'continuous' && !b.heading && !caption) {
+        // Explicit internal section signs and terminal four-shad colophons
+        // mark new paragraphs independently of the physical page edges.
+        piece = piece.replace(/༈/gu, (sign, n) => start + n > skip ? '<br>' + sign : sign)
+          .replace(/((?:།\s*){4})(?=[^།\s])/gu, '$1<br>');
+      }
+      html += '<span class="' + cls + '" data-source-start="' + start + '"' + scale + '>' + piece + '</span>';
       if (link && finish === link.end) html += '</a>';
     }
     offset = end;
@@ -812,7 +863,14 @@ function renderSourceRuns(b) {
   return html;
 }
 
-function renderBlock(b) {
+function illustrationLink(b) {
+  const {src, width, height} = b.illustration;
+  return '<a class="source-illustration" href="' + esc(src) + '" target="_blank" rel="noopener">' +
+    '<img loading="lazy" decoding="async" src="' + esc(src) + '" width="' + Number(width) +
+    '" height="' + Number(height) + '" alt="Source illustration, PDF page ' + Number(b.sourcePage) + '"></a>';
+}
+
+function renderBlock(b, skip = 0) {
   const pho = blockText(b, 'phonetics');
   const tr = blockText(b, 'translation');
   const hasArt = !!b.illustration || b.runs.some(r => r.image);
@@ -825,17 +883,21 @@ function renderBlock(b) {
     (blank ? ' source-blank' : '') + (notesOnly ? ' source-notes-only' : '');
   const style = b.align ? ' style="text-align:' + b.align + '"' : '';
   const tag = b.heading ? 'h' + Math.min(6, b.heading + 1) : 'div';
-  let h = '<div class="' + cls + '" id="' + b.id + '" data-bid="' + b.id + '"' + style + '>';
-  if (b.sourcePage) {
-    const labels = (b.sourceMargins || []).map(text => '<span lang="bo">' + esc(text) + '</span>').join(' ');
-    h += '<div class="source-folio"><span>PDF ' + Number(b.sourcePage) + '</span> ' + labels + '</div>';
+  let h = '<div class="' + cls + '" id="' + b.id + '" data-bid="' + b.id + '" data-source-skip="' + skip + '"' + style + '>';
+  if (b.sourcePage && state.textLayout === 'folios') {
+    const margins = b.sourceMargins || [];
+    const hasPrintedNumber = /^\d+$/.test(margins[0] || '');
+    const printed = hasPrintedNumber ? margins[0] : '';
+    const labels = (hasPrintedNumber ? margins.slice(1) : margins)
+      .map(text => '<span lang="bo">' + esc(text) + '</span>').join(' ');
+    const pageNumber = String(b.sourcePage);
+    const hint = printed && printed !== pageNumber ? ' title="Printed page ' + esc(printed) + '"' : '';
+    h += '<div class="source-folio"><span' + hint + '>' + esc(pageNumber) + '</span>' + (labels ? ' ' + labels : '') + '</div>';
   }
-  if (!blank) h += '<' + tag + ' class="tib" lang="bo">' + renderSourceRuns(b) + '</' + tag + '>';
+  if (!blank) h += '<' + tag + ' class="tib" lang="bo">' + renderSourceRuns(b, skip) + '</' + tag + '>';
   if (b.illustration) {
-    const {src, width, height} = b.illustration;
-    h += '<a class="source-illustration" href="' + esc(src) + '" target="_blank" rel="noopener">' +
-      '<img loading="lazy" decoding="async" src="' + esc(src) + '" width="' + Number(width) +
-      '" height="' + Number(height) + '" alt="Source illustration, PDF page ' + Number(b.sourcePage) + '"></a>';
+    if (state.textLayout === 'folios' || b.heading) h += illustrationLink(b);
+    else if (!b.runs.some(run => run.caption)) h += '<span class="flow-inset">' + illustrationLink(b) + '</span>';
   }
   if (pho) h += '<div class="pho">' + esc(pho) + '</div>';
   if (tr) h += '<div class="eng">' + esc(tr) + '</div>';
@@ -865,15 +927,15 @@ function paragraphUnits(block) {
 }
 
 function updateHeightEstimates() {
+  if (state.textLayout === 'continuous') return;
   const area = document.getElementById('contentArea');
   if (!area || !trackedBlockNodes.length) return;
   const cs = getComputedStyle(area);
   const width = Math.max(80, area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   const lineHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh-tibetan')) || 1.85;
-  let i = 0;
   for (const section of TABS_DATA[state.activeTab]) {
     for (const block of section.blocks) {
-      const el = trackedBlockNodes[i++];
+      const el = document.getElementById(block.id);
       if (!el || block.illustration || block.runs.some(run => run.image)) continue;
       const factor = block.heading === 1 ? 2 : block.heading === 2 ? 1.7 : block.heading === 3 ? 1.65 : block.heading ? 1.6 : 1.5;
       const font = state.fontSize * factor;
@@ -1310,7 +1372,9 @@ function capturePageAnchor() {
       else hi = mid;
     }
     const character = characterRange(node, lo);
-    return {block:node.parentElement.closest('.block') || section, range:character, top:character.getBoundingClientRect().top};
+    const figure = node.parentElement.closest('[data-figure-for]');
+    const block = node.parentElement.closest('.block') || (figure && document.getElementById(figure.dataset.figureFor));
+    if (block) return {block, range:character, top:character.getBoundingClientRect().top};
   }
   const block = Array.from(section.querySelectorAll('.block')).find(block =>
     Array.from(block.getClientRects()).some(rect => rect.right > left && rect.left < right));
@@ -1521,7 +1585,7 @@ function runSearch() {
     }
     renderSearchResults(data);
   };
-  searchWorker.postMessage({job, query:searchQuery, limit:SEARCH_LIMIT, volumes:VOLUMES.map(({id, file}) => ({id, file}))});
+  searchWorker.postMessage({job, query:searchQuery, layout:state.textLayout, limit:SEARCH_LIMIT, volumes:VOLUMES.map(({id, file}) => ({id, file}))});
 }
 
 function renderSearchResults({records, total}) {
@@ -1533,7 +1597,7 @@ function renderSearchResults({records, total}) {
     (total > SEARCH_LIMIT ? ' · First ' + SEARCH_LIMIT + ' shown' : '') : 'No matching text in the corpus.';
   list.innerHTML = searchResults.map((record, i) => {
     const mainBtn = '<button type="button" class="search-result" onclick="openSearchResult(' + i + ')">' +
-      '<span class="search-result-volume">' + tabLabel(record.tab) + '</span>' +
+      '<span class="search-result-volume" lang="bo">' + esc(tabLabel(record.tab)) + '</span>' +
       '<span class="search-result-title" lang="bo">' + esc(record.title) + '</span>' +
       '<span class="search-result-snippet" lang="bo">' + searchSnippet(record.text, searchQuery) + '</span></button>';
     if (!splitActive) return mainBtn;
@@ -1548,10 +1612,17 @@ function renderSearchResults({records, total}) {
 
 function findSearchRange(block, query) {
   const root = block.querySelector('.tib');
-  if (!root) return null;
+  const caption = block.closest('.section-block')?.querySelector('[data-figure-for="' + block.id + '"] .flow-caption');
+  if (!root) return caption ? findAllRangesInRoot(caption, query)[0] || null : null;
   const text = root.textContent;
   const at = normalizeSearch(text).indexOf(query);
-  if (at < 0) return null;
+  if (at < 0) {
+    const captionMatch = caption && findAllRangesInRoot(caption, query)[0];
+    if (captionMatch) return captionMatch;
+    const paragraph = block.closest('.flow-paragraph');
+    if (!paragraph) return null;
+    return findAllRangesInRoot(paragraph, query).find(range => block.contains(range.startContainer)) || null;
+  }
 
   // NFC can compose or reorder characters within one grapheme. Map changed
   // graphemes as a unit and preserve the original offsets everywhere else.
@@ -2084,13 +2155,16 @@ const INTRO_L10N = {
         "p": "The **Pedling Choekhor** brings together the collected termas of Pema Lingpa in 32 Tibetan volumes."
       },
       {
-        "p": "The reader follows the numbered source PDFs in order. The Wam volume is available in the separate Ewam reader. Turn on **Source folios** in Settings to see PDF page numbers and marginal text."
+        "p": "The reader follows the numbered source PDFs in order. The Wam volume is available in the separate Ewam reader."
       },
-      {"p":"Reader adapted from Ewam.","href":"https://github.com/DonAndrutto/Ewam"}
+      {"p":"Open the Ewam reader.","href":"https://ewam.arybszleger.com"}
     ],
     "howTo": [
       {
         "p": "Choose a volume from the title menu. Open **Index**, expand a volume, and select a heading to begin reading there. Search finds Tibetan passages across all 32 volumes. Each volume remembers your last reading position."
+      },
+      {
+        "p": "Choose **Continuous text** in Settings to read across the printed folios. Choose **Source folios** to see the original page divisions. **Folio labels** shows the page number and marginal text in that view."
       },
       {
         "p": "Select the **page icon** between Faster (+) and Fullscreen to turn pages without animation. Swipe left for the next page or right for the previous page. Use the arrows below the text, tap the left or right edge, or use the arrow keys, Page Up/Down, or Space (Shift+Space to go back). Pages keep whole lines and adapt to portrait, landscape, and text size changes. Select the page icon again to return to scrolling. Automatic and tilt scrolling are paused in page mode."
@@ -2341,6 +2415,7 @@ window.addEventListener('hashchange', () => closeIntro(false));
   setupVolumePickers();
   try { await loadVolume(state.activeTab); }
   catch { showVolumeError(state.activeTab, true); return; }
+  syncTextLayoutControls();
   setSourceFolios(state.showSourceFolios);
   applyTheme();
   syncReadingMode();

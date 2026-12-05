@@ -3,6 +3,12 @@
     "src": "assets/illustrations/v01/p0102.webp",
     "width": 425,
     "height": 473,
+    "captionOrigins": [
+      [
+        485.13,
+        176.5
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v01/p0102-r2.webp",
@@ -17,7 +23,17 @@
   "v01-p0103": {
     "src": "assets/illustrations/v01/p0103.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        97.78,
+        176.35
+      ],
+      [
+        854.54,
+        176.35
+      ]
+    ]
   },
   "v01-p0155": {
     "src": "assets/illustrations/v01/p0155.webp",
@@ -492,12 +508,32 @@
   "v01-p0667": {
     "src": "assets/illustrations/v01/p0667.webp",
     "width": 3380,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        97.17,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        850.23,
+        176.06
+      ]
+    ]
   },
   "v02-p0006": {
     "src": "assets/illustrations/v02/p0006.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        479.03,
+        176.35
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v02/p0006-r2.webp",
@@ -512,7 +548,17 @@
   "v02-p0007": {
     "src": "assets/illustrations/v02/p0007.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        112.33,
+        176.44
+      ],
+      [
+        847.75,
+        176.55
+      ]
+    ]
   },
   "v02-p0024": {
     "inline": [
@@ -1123,7 +1169,21 @@
   "v02-p0609": {
     "src": "assets/illustrations/v02/p0609.webp",
     "width": 3380,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        97.17,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        850.23,
+        176.06
+      ]
+    ]
   },
   "v03-p0012": {
     "inline": [
@@ -2455,12 +2515,32 @@
   "v03-p0791": {
     "src": "assets/illustrations/v03/p0791.webp",
     "width": 3379,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        103.54,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        855.08,
+        176.06
+      ]
+    ]
   },
   "v04-p0008": {
     "src": "assets/illustrations/v04/p0008.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        463.89,
+        175.69
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v04/p0008-r2.webp",
@@ -2475,7 +2555,17 @@
   "v04-p0009": {
     "src": "assets/illustrations/v04/p0009.webp",
     "width": 3383,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        101.01,
+        176.77
+      ],
+      [
+        844.05,
+        176.77
+      ]
+    ]
   },
   "v04-p0023": {
     "inline": [
@@ -2653,12 +2743,28 @@
   "v04-p0122": {
     "src": "assets/illustrations/v04/p0122.webp",
     "width": 431,
-    "height": 471
+    "height": 471,
+    "captionOrigins": [
+      [
+        491.62,
+        176.62
+      ]
+    ]
   },
   "v04-p0123": {
     "src": "assets/illustrations/v04/p0123.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        103.61,
+        177.06
+      ],
+      [
+        848.62,
+        177.17
+      ]
+    ]
   },
   "v04-p0156": {
     "inline": [
@@ -3263,12 +3369,28 @@
   "v04-p0650": {
     "src": "assets/illustrations/v04/p0650.webp",
     "width": 1268,
-    "height": 472
+    "height": 472,
+    "captionOrigins": [
+      [
+        479.19,
+        176.06
+      ]
+    ]
   },
   "v04-p0651": {
     "src": "assets/illustrations/v04/p0651.webp",
     "width": 3383,
-    "height": 474
+    "height": 474,
+    "captionOrigins": [
+      [
+        108.78,
+        175.75
+      ],
+      [
+        849.37,
+        175.86
+      ]
+    ]
   },
   "v04-p0659": {
     "inline": [
@@ -3598,12 +3720,32 @@
   "v04-p0797": {
     "src": "assets/illustrations/v04/p0797.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.82,
+        176.06
+      ],
+      [
+        475.1,
+        176.06
+      ],
+      [
+        856.25,
+        176.06
+      ]
+    ]
   },
   "v05-p0004": {
     "src": "assets/illustrations/v05/p0004.webp",
     "width": 431,
     "height": 471,
+    "captionOrigins": [
+      [
+        483.51,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v05/p0004-r2.webp",
@@ -3618,7 +3760,17 @@
   "v05-p0005": {
     "src": "assets/illustrations/v05/p0005.webp",
     "width": 3382,
-    "height": 475
+    "height": 475,
+    "captionOrigins": [
+      [
+        109.86,
+        176.75
+      ],
+      [
+        851.65,
+        176.86
+      ]
+    ]
   },
   "v05-p0012": {
     "src": "assets/illustrations/v05/p0012.webp",
@@ -4011,6 +4163,12 @@
     "src": "assets/illustrations/v05/p0190.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        485.03,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v05/p0190-r2.webp",
@@ -4025,7 +4183,17 @@
   "v05-p0191": {
     "src": "assets/illustrations/v05/p0191.webp",
     "width": 3382,
-    "height": 471
+    "height": 471,
+    "captionOrigins": [
+      [
+        106.17,
+        175.35
+      ],
+      [
+        855.27,
+        176.06
+      ]
+    ]
   },
   "v05-p0194": {
     "src": "assets/illustrations/v05/p0194.webp",
@@ -4881,12 +5049,32 @@
   "v05-p0489": {
     "src": "assets/illustrations/v05/p0489.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        109.99,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        851.09,
+        176.06
+      ]
+    ]
   },
   "v06-p0006": {
     "src": "assets/illustrations/v06/p0006.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        485.81,
+        175.62
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v06/p0006-r2.webp",
@@ -4901,7 +5089,17 @@
   "v06-p0007": {
     "src": "assets/illustrations/v06/p0007.webp",
     "width": 3378,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        112.21,
+        175.75
+      ],
+      [
+        851.68,
+        175.86
+      ]
+    ]
   },
   "v06-p0008": {
     "inline": [
@@ -6499,12 +6697,32 @@
   "v06-p0635": {
     "src": "assets/illustrations/v06/p0635.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        101.13,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        852.72,
+        176.06
+      ]
+    ]
   },
   "v07-p0004": {
     "src": "assets/illustrations/v07/p0004.webp",
     "width": 427,
     "height": 473,
+    "captionOrigins": [
+      [
+        483.26,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v07/p0004-r2.webp",
@@ -6519,7 +6737,17 @@
   "v07-p0005": {
     "src": "assets/illustrations/v07/p0005.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.66,
+        176.06
+      ],
+      [
+        852.39,
+        175.86
+      ]
+    ]
   },
   "v07-p0009": {
     "inline": [
@@ -6537,6 +6765,12 @@
     "src": "assets/illustrations/v07/p0012.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        495.47,
+        175.76
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v07/p0012-r2.webp",
@@ -6551,7 +6785,17 @@
   "v07-p0013": {
     "src": "assets/illustrations/v07/p0013.webp",
     "width": 3378,
-    "height": 477
+    "height": 477,
+    "captionOrigins": [
+      [
+        113.07,
+        175.75
+      ],
+      [
+        847.6,
+        175.86
+      ]
+    ]
   },
   "v07-p0022": {
     "inline": [
@@ -8029,12 +8273,32 @@
   "v07-p0563": {
     "src": "assets/illustrations/v07/p0563.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        101.63,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        855.59,
+        176.06
+      ]
+    ]
   },
   "v08-p0004": {
     "src": "assets/illustrations/v08/p0004.webp",
     "width": 427,
     "height": 473,
+    "captionOrigins": [
+      [
+        479.36,
+        176.31
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v08/p0004-r2.webp",
@@ -8049,7 +8313,17 @@
   "v08-p0005": {
     "src": "assets/illustrations/v08/p0005.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        106.71,
+        175.75
+      ],
+      [
+        854.37,
+        175.86
+      ]
+    ]
   },
   "v08-p0026": {
     "inline": [
@@ -8736,12 +9010,32 @@
   "v08-p0515": {
     "src": "assets/illustrations/v08/p0515.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        105.25,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        860.34,
+        176.06
+      ]
+    ]
   },
   "v09-p0006": {
     "src": "assets/illustrations/v09/p0006.webp",
     "width": 427,
     "height": 473,
+    "captionOrigins": [
+      [
+        482.46,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v09/p0006-r2.webp",
@@ -8756,7 +9050,17 @@
   "v09-p0007": {
     "src": "assets/illustrations/v09/p0007.webp",
     "width": 3382,
-    "height": 475
+    "height": 475,
+    "captionOrigins": [
+      [
+        108.85,
+        176.06
+      ],
+      [
+        850.67,
+        176.06
+      ]
+    ]
   },
   "v09-p0012": {
     "inline": [
@@ -8786,6 +9090,12 @@
     "src": "assets/illustrations/v09/p0016.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        488.91,
+        175.77
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v09/p0016-r2.webp",
@@ -8800,7 +9110,17 @@
   "v09-p0017": {
     "src": "assets/illustrations/v09/p0017.webp",
     "width": 3382,
-    "height": 475
+    "height": 475,
+    "captionOrigins": [
+      [
+        103.68,
+        175.76
+      ],
+      [
+        849.45,
+        175.76
+      ]
+    ]
   },
   "v09-p0022": {
     "inline": [
@@ -8866,6 +9186,12 @@
     "src": "assets/illustrations/v09/p0090.webp",
     "width": 430,
     "height": 472,
+    "captionOrigins": [
+      [
+        485.98,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v09/p0090-r2.webp",
@@ -8880,7 +9206,17 @@
   "v09-p0091": {
     "src": "assets/illustrations/v09/p0091.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.0,
+        176.06
+      ],
+      [
+        854.05,
+        176.06
+      ]
+    ]
   },
   "v09-p0099": {
     "inline": [
@@ -8975,22 +9311,54 @@
   "v09-p0302": {
     "src": "assets/illustrations/v09/p0302.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        481.69,
+        176.06
+      ]
+    ]
   },
   "v09-p0303": {
     "src": "assets/illustrations/v09/p0303.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        103.0,
+        176.34
+      ],
+      [
+        850.67,
+        176.34
+      ]
+    ]
   },
   "v09-p0340": {
     "src": "assets/illustrations/v09/p0340.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        488.67,
+        176.06
+      ]
+    ]
   },
   "v09-p0341": {
     "src": "assets/illustrations/v09/p0341.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.06,
+        176.34
+      ],
+      [
+        856.27,
+        176.34
+      ]
+    ]
   },
   "v09-p0386": {
     "inline": [
@@ -9019,12 +9387,28 @@
   "v09-p0418": {
     "src": "assets/illustrations/v09/p0418.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        482.71,
+        176.06
+      ]
+    ]
   },
   "v09-p0419": {
     "src": "assets/illustrations/v09/p0419.webp",
     "width": 3382,
-    "height": 475
+    "height": 475,
+    "captionOrigins": [
+      [
+        117.46,
+        176.06
+      ],
+      [
+        857.64,
+        176.06
+      ]
+    ]
   },
   "v09-p0438": {
     "inline": [
@@ -9137,12 +9521,32 @@
   "v09-p0765": {
     "src": "assets/illustrations/v09/p0765.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.36,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        852.96,
+        176.06
+      ]
+    ]
   },
   "v10-p0006": {
     "src": "assets/illustrations/v10/p0006.webp",
     "width": 427,
     "height": 473,
+    "captionOrigins": [
+      [
+        483.24,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v10/p0006-r2.webp",
@@ -9157,7 +9561,17 @@
   "v10-p0007": {
     "src": "assets/illustrations/v10/p0007.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        101.23,
+        175.71
+      ],
+      [
+        861.81,
+        176.63
+      ]
+    ]
   },
   "v10-p0050": {
     "src": "assets/illustrations/v10/p0050.webp",
@@ -9362,12 +9776,28 @@
   "v10-p0336": {
     "src": "assets/illustrations/v10/p0336.webp",
     "width": 431,
-    "height": 471
+    "height": 471,
+    "captionOrigins": [
+      [
+        484.36,
+        176.06
+      ]
+    ]
   },
   "v10-p0337": {
     "src": "assets/illustrations/v10/p0337.webp",
     "width": 3382,
-    "height": 474
+    "height": 474,
+    "captionOrigins": [
+      [
+        104.75,
+        176.06
+      ],
+      [
+        861.74,
+        176.06
+      ]
+    ]
   },
   "v10-p0339": {
     "inline": [
@@ -9878,17 +10308,47 @@
   "v10-p0597": {
     "src": "assets/illustrations/v10/p0597.webp",
     "width": 3378,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        111.31,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        858.13,
+        176.06
+      ]
+    ]
   },
   "v11-p0006": {
     "src": "assets/illustrations/v11/p0006.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        485.75,
+        176.06
+      ]
+    ]
   },
   "v11-p0007": {
     "src": "assets/illustrations/v11/p0007.webp",
     "width": 3381,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        111.86,
+        176.06
+      ],
+      [
+        855.01,
+        176.06
+      ]
+    ]
   },
   "v11-p0013": {
     "inline": [
@@ -10544,12 +11004,28 @@
   "v11-p0326": {
     "src": "assets/illustrations/v11/p0326.webp",
     "width": 2164,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        485.92,
+        176.06
+      ]
+    ]
   },
   "v11-p0327": {
     "src": "assets/illustrations/v11/p0327.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        109.62,
+        176.06
+      ],
+      [
+        855.06,
+        176.06
+      ]
+    ]
   },
   "v11-p0350": {
     "inline": [
@@ -10796,12 +11272,32 @@
   "v11-p0625": {
     "src": "assets/illustrations/v11/p0625.webp",
     "width": 3379,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        106.4,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        860.11,
+        176.06
+      ]
+    ]
   },
   "v12-p0008": {
     "src": "assets/illustrations/v12/p0008.webp",
     "width": 429,
     "height": 473,
+    "captionOrigins": [
+      [
+        482.81,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v12/p0008-r2.webp",
@@ -10816,7 +11312,17 @@
   "v12-p0009": {
     "src": "assets/illustrations/v12/p0009.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        108.03,
+        176.06
+      ],
+      [
+        858.05,
+        176.06
+      ]
+    ]
   },
   "v12-p0023": {
     "inline": [
@@ -11486,6 +11992,12 @@
     "src": "assets/illustrations/v12/p0374.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        485.27,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v12/p0374-r2.webp",
@@ -11500,7 +12012,17 @@
   "v12-p0375": {
     "src": "assets/illustrations/v12/p0375.webp",
     "width": 3378,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        104.3,
+        176.06
+      ],
+      [
+        858.7,
+        176.06
+      ]
+    ]
   },
   "v12-p0393": {
     "inline": [
@@ -11765,12 +12287,32 @@
   "v12-p0525": {
     "src": "assets/illustrations/v12/p0525.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        110.65,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        849.6,
+        176.06
+      ]
+    ]
   },
   "v13-p0004": {
     "src": "assets/illustrations/v13/p0004.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        479.46,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v13/p0004-r2.webp",
@@ -11785,7 +12327,17 @@
   "v13-p0005": {
     "src": "assets/illustrations/v13/p0005.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        107.0,
+        176.06
+      ],
+      [
+        858.49,
+        176.06
+      ]
+    ]
   },
   "v13-p0009": {
     "inline": [
@@ -12050,17 +12602,47 @@
   "v13-p0371": {
     "src": "assets/illustrations/v13/p0371.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        103.93,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        855.07,
+        176.06
+      ]
+    ]
   },
   "v14-p0010": {
     "src": "assets/illustrations/v14/p0010.webp",
     "width": 427,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        487.39,
+        176.06
+      ]
+    ]
   },
   "v14-p0011": {
     "src": "assets/illustrations/v14/p0011.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        109.71,
+        176.06
+      ],
+      [
+        845.15,
+        176.06
+      ]
+    ]
   },
   "v14-p0065": {
     "inline": [
@@ -12394,12 +12976,32 @@
   "v14-p0635": {
     "src": "assets/illustrations/v14/p0635.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        102.02,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        859.27,
+        176.06
+      ]
+    ]
   },
   "v15-p0006": {
     "src": "assets/illustrations/v15/p0006.webp",
     "width": 431,
     "height": 473,
+    "captionOrigins": [
+      [
+        488.52,
+        176.06
+      ]
+    ],
     "inline": [
       {
         "src": "assets/illustrations/v15/p0006-r2.webp",
@@ -12414,7 +13016,17 @@
   "v15-p0007": {
     "src": "assets/illustrations/v15/p0007.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        105.73,
+        176.06
+      ],
+      [
+        856.39,
+        176.06
+      ]
+    ]
   },
   "v15-p0029": {
     "inline": [
@@ -13240,17 +13852,47 @@
   "v15-p0613": {
     "src": "assets/illustrations/v15/p0613.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        104.65,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        851.6,
+        176.06
+      ]
+    ]
   },
   "v16-p0004": {
     "src": "assets/illustrations/v16/p0004.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        485.0,
+        176.06
+      ]
+    ]
   },
   "v16-p0005": {
     "src": "assets/illustrations/v16/p0005.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        106.59,
+        176.48
+      ],
+      [
+        854.05,
+        176.48
+      ]
+    ]
   },
   "v16-p0427": {
     "src": "assets/illustrations/v16/p0427.webp",
@@ -13270,62 +13912,178 @@
   "v16-p0541": {
     "src": "assets/illustrations/v16/p0541.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        104.22,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        855.23,
+        176.06
+      ]
+    ]
   },
   "v17-p0004": {
     "src": "assets/illustrations/v17/p0004.webp",
     "width": 431,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        485.0,
+        176.06
+      ]
+    ]
   },
   "v17-p0005": {
     "src": "assets/illustrations/v17/p0005.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        111.86,
+        176.06
+      ],
+      [
+        853.98,
+        176.06
+      ]
+    ]
   },
   "v17-p0591": {
     "src": "assets/illustrations/v17/p0591.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        110.88,
+        176.06
+      ],
+      [
+        476.08,
+        176.06
+      ],
+      [
+        858.71,
+        176.06
+      ]
+    ]
   },
   "v18-p0006": {
     "src": "assets/illustrations/v18/p0006.webp",
     "width": 427,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        477.28,
+        176.06
+      ]
+    ]
   },
   "v18-p0007": {
     "src": "assets/illustrations/v18/p0007.webp",
     "width": 3382,
-    "height": 471
+    "height": 471,
+    "captionOrigins": [
+      [
+        106.66,
+        176.06
+      ],
+      [
+        856.68,
+        176.06
+      ]
+    ]
   },
   "v18-p0919": {
     "src": "assets/illustrations/v18/p0919.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        100.11,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        863.95,
+        176.06
+      ]
+    ]
   },
   "v19-p0008": {
     "src": "assets/illustrations/v19/p0008.webp",
     "width": 431,
-    "height": 471
+    "height": 471,
+    "captionOrigins": [
+      [
+        492.42,
+        176.06
+      ]
+    ]
   },
   "v19-p0009": {
     "src": "assets/illustrations/v19/p0009.webp",
     "width": 3378,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        109.95,
+        176.06
+      ],
+      [
+        859.36,
+        176.06
+      ]
+    ]
   },
   "v19-p0655": {
     "src": "assets/illustrations/v19/p0655.webp",
     "width": 3382,
-    "height": 473
+    "height": 473,
+    "captionOrigins": [
+      [
+        109.08,
+        176.06
+      ],
+      [
+        474.11,
+        176.06
+      ],
+      [
+        852.63,
+        176.06
+      ]
+    ]
   },
   "v20-p0835": {
     "src": "assets/illustrations/v20/p0835.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v21-p0703": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v22-p0490": {
     "inline": [
@@ -13357,12 +14115,24 @@
   "v22-p0603": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v23-p0699": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v24-p0186": {
     "inline": [
@@ -13389,12 +14159,24 @@
   "v24-p0643": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v25-p0735": {
     "src": "assets/illustrations/v20/p0835.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v26-p0108": {
     "inline": [
@@ -13486,7 +14268,13 @@
   "v26-p0593": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v27-p0191": {
     "inline": [
@@ -13513,7 +14301,13 @@
   "v27-p0711": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v28-p0473": {
     "src": "assets/illustrations/v28/p0473.webp",
@@ -13553,26 +14347,56 @@
   "v28-p0745": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v29-p0509": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v30-p0677": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v31-p0795": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   },
   "v32-p0993": {
     "src": "assets/illustrations/v21/p0703.webp",
     "width": 289,
-    "height": 443
+    "height": 443,
+    "captionOrigins": [
+      [
+        474.11,
+        176.06
+      ]
+    ]
   }
 }

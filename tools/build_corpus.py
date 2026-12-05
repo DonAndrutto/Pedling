@@ -12,9 +12,11 @@ import json
 from pathlib import Path
 import re
 
+from volume_subjects import volume_subject
+
 VOLUME_LETTERS = 'ཀ ཁ ག ང ཅ ཆ ཇ ཉ ཏ ཐ ད ན པ ཕ བ མ ཙ ཚ ཛ ཝ ཞ ཟ འ ཡ ར ལ ཤ ས ཧ ཨ ཨཾ ཨཿ'.split()
 FIRST_FOLIO = re.compile(r'གཅིག(?:་(?:པུའོ|གོ))?[།༎]*')
-TITLE_END = re.compile(r'བཞུགས(?:་(?:སོ|སྷོ))?[་\s]*[།༎༔]+(?:\s*[།༎༔]+)?')
+TITLE_END = re.compile(r'བཞུགས(?:་(?:ལགས་)?(?:སོ|སྷོ))?[་\s]*[།༎༔]+(?:\s*[།༎༔]+)?')
 MARKER = re.compile(r'(?<![\u0f40-\u0fbc])([ཀ-ཨ][ིེོུ]?)་\s*པར་')
 FOLIO_COUNT = re.compile(r'ལྡེབ[་\s]*([༠-༩0-9]+)')
 SPACE = re.compile(r'\s+')
@@ -31,13 +33,14 @@ def utf16_len(text):
 def add_run(runs, text, **style):
     if not text:
         return
-    if runs and 'text' in runs[-1] and runs[-1].get('scale') == style.get('scale'):
+    if (runs and 'text' in runs[-1] and not style.get('caption') and not runs[-1].get('caption')
+            and runs[-1].get('scale') == style.get('scale')):
         runs[-1]['text'] += text
     else:
         runs.append(dict(text=text, **style))
 
 
-def reading_runs(lines, normal_size, inline):
+def reading_runs(lines, normal_size, inline, captions):
     """Read horizontal rows from the left; join physical line wraps for reflow."""
     spans = [r for line in lines for r in line['runs'] if r['text']]
     spans.extend({'x': art['x'], 'baseline': art['baseline'], 'art': art} for art in inline)
@@ -49,6 +52,14 @@ def reading_runs(lines, normal_size, inline):
             rows.append([])
         rows[-1].append(r)
 
+    # In Sha's musical notation each sung syllable occupies its own cell.
+    # These grids use spaces at the ends of rows as well as between cells.
+    notation_rows = 0
+    for row in rows:
+        cells = [r['text'].strip() for r in row if r.get('text', '').strip()]
+        if len(cells) >= 10 and all(len(cell) <= 10 and '་' not in cell and '༌' not in cell for cell in cells):
+            notation_rows += 1
+    chant_notation = notation_rows >= 2
     runs = []
     for row in rows:
         previous = None
@@ -66,10 +77,12 @@ def reading_runs(lines, normal_size, inline):
                 # Large horizontal gaps can denote a space. At physical line
                 # breaks preserve punctuation spacing and rejoin syllables.
                 gap = r['x'] - (previous['x'] + previous['width']) if previous else 0
-                if gap > r['size'] * .6 or not previous and (last in '།༎༔' or last.isascii()):
+                if chant_notation or gap > r['size'] * .6 or not previous and (last in '།༎༔' or last.isascii()):
                     add_run(runs, ' ')
             scale = r['size'] / normal_size
             style = {'scale': round(scale, 3)} if scale < .91 else {}
+            if (r['x'], r['baseline']) in captions:
+                style['caption'] = True
             add_run(runs, text, **style)
             previous = r
     if runs and 'text' in runs[0]:
@@ -79,7 +92,7 @@ def reading_runs(lines, normal_size, inline):
     return [r for r in runs if r.get('text') or 'image' in r]
 
 
-def page_content(page, inline):
+def page_content(page, art):
     body, margins = [], []
     for line in page['lines']:
         # Folio legends, letter signatures and printed page numbers run vertically.
@@ -95,7 +108,10 @@ def page_content(page, inline):
     # The main edition uses 15 pt DDC Uchen. Preserve smaller instructions even
     # when they are the majority of a page. Larger body settings occur in titles.
     normal_size = max(15, sizes.most_common(1)[0][0]) if sizes else 15
-    runs = reading_runs(body, normal_size, inline)
+    captions = {tuple(origin) for origin in art.get('captionOrigins', [])}
+    runs = reading_runs(body, normal_size, art.get('inline', []), captions)
+    if captions and sum(1 for r in runs if r.get('caption')) != len(captions):
+        raise ValueError(f"Unmatched portrait caption on source page {page['page']}")
     return runs, margins, body
 
 
@@ -237,6 +253,7 @@ def link_karchak(sections, volume_letter):
             if score > 0:
                 options.append((dp[i-1][j-1] + score, 'match'))
             dp[i][j], actions[i,j] = max(options, key=lambda opt: opt[0])
+    catalogue_names = {}
     i, j = n, m
     while i and j:
         action = actions[i,j]
@@ -249,7 +266,8 @@ def link_karchak(sections, volume_letter):
         similarity, extent, same_letter, group_match = pairs[i-1][j-1]
         # Avoid giving an entry a target on order or folio count alone.
         if similarity >= .32 or same_letter and (extent >= .7 or similarity >= .18):
-            start, end, _, _, _ = entries[i-1]
+            start, end, catalogue_name, _, _ = entries[i-1]
+            catalogue_names[candidates[j-1][2]] = catalogue_name
             for low, high, block, text in offsets:
                 a, b = max(start, low), min(end, high)
                 if b > a:
@@ -261,6 +279,44 @@ def link_karchak(sections, volume_letter):
     for block in sections[0]['blocks']:
         if 'links' in block:
             block['links'].sort(key=lambda link: link['start'])
+    return catalogue_names
+
+
+# On these title leaves the Tibetan version starts without a second head
+# ornament. The incipits are taken verbatim from the printed Tibetan lines.
+# Waa also prints a seed syllable before its Tibetan title.
+TIBETAN_TITLE_STARTS = {
+    'v20-p0383': 'སྙན་རྒྱུད་གསལ་བའི་',
+    'v22-p0373': 'དཔལ་དུས་ཀྱི་འཁོར་ལོའི་',
+    'v25-p0453': 'བླ་མའི་ཐུགས་སྒྲུབ་',
+    'v25-p0587': 'ཟབ་གསང་རྡོ་རྗེ་ཐེག་པའི་',
+    'v27-p0109': 'བླ་མའི་ཐུགས་སྒྲུབ་',
+    'v32-p0755': 'ཟབ་པ་དང་རྒྱ་ཆེ་བའི་',
+}
+
+
+def selectable_title(bid, title, catalogue_names):
+    """Select the Tibetan title, leaving the complete source folio in its runs."""
+    if bid == 'v21-p0697':
+        # Zha's dedication opens with a Sanskrit invocation. Its Tibetan title
+        # is printed in the volume's own catalogue.
+        return compact(catalogue_names[bid]).rstrip('་')
+    if bid in TIBETAN_TITLE_STARTS:
+        title = title[title.index(TIBETAN_TITLE_STARTS[bid]):]
+    else:
+        # Multilingual title leaves can repeat the transliteration in two
+        # scripts. The final ornament introduces the Tibetan version.
+        last_head = title.rfind('༄')
+        if last_head > 0 and 'བཞུགས' in title[last_head:]:
+            title = title[last_head:]
+    if bid == 'v19-p0649':
+        # Dza prints its title and the invocation introducing the first verse
+        # on one line. The verse uses bzhugs as a verb.
+        return title[:title.index(' ཧཱུྃ།')]
+    end = TITLE_END.search(title)
+    if end and re.search(r'[ཀ-ྼ]', title[end.end():]):
+        return title[:end.end()]
+    return title
 
 
 def build(volume, sources, illustrations):
@@ -272,7 +328,7 @@ def build(volume, sources, illustrations):
             raise ValueError(f'{key}: expected page {i}, got {page["page"]}')
         bid = f'{key}-p{i:04d}'
         art = illustrations.get(bid, {})
-        runs, margins, body = page_content(page, art.get('inline', []))
+        runs, margins, body = page_content(page, art)
         text = ''.join(r.get('text', '') for r in runs)
         # Typography can change layout whitespace. All extracted printing
         # characters must still occur on the same physical page.
@@ -289,11 +345,16 @@ def build(volume, sources, illustrations):
         if 'src' in art:
             block['illustration'] = {k: art[k] for k in ('src', 'width', 'height')}
         sections[-1]['blocks'].append(block)
-    link_karchak(sections, VOLUME_LETTERS[num-1])
+    volume_letter = VOLUME_LETTERS[num-1]
+    catalogue_names = link_karchak(sections, volume_letter)
+    for section in sections:
+        section['title'] = selectable_title(section['blocks'][0]['id'], section['title'], catalogue_names)
     source = volume['source']
     letter = re.sub(r'^\d+\s*|\s*\d*\.pdf$', '', source, flags=re.I).capitalize()
     index = [dict(title=s['title'], sectionIdx=i, bid=s['blocks'][0]['id']) for i,s in enumerate(sections)]
-    manifest = dict(id=key, label=f'{num:02d} · {letter}', tibetan=VOLUME_LETTERS[num-1],
+    opening_text = ''.join(r.get('text', '') for r in sections[0]['blocks'][0]['runs'])
+    manifest = dict(id=key, label=f'{num:02d} · {letter}', tibetan=volume_letter,
+                    subject=volume_subject(num, volume_letter, opening_text),
                     pages=len(volume['pages']), sections=len(sections), source=source,
                     sha256=sha256((sources / source).read_bytes()).hexdigest(),
                     file=f'content/{key}.json', index=index)

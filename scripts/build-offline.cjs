@@ -15,7 +15,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'content/volumes.js'), 'utf8'
 const volumes = context.window.PEDLING_VOLUMES;
 if (volumes.length !== 32) throw new Error('Expected 32 volumes in the offline edition');
 const assets = ['index.html','app.js','collections.js','collections.css','split.js','split.css','gestures.js',
-  'search-text.js','search-worker.js','manifest.webmanifest','content/volumes.js',
+  'search-text.js','text-flow.js','search-worker.js','manifest.webmanifest','content/volumes.js',
   ...volumes.map(volume => volume.file), ...files('assets')].sort();
 const hash = crypto.createHash('sha256');
 for (const file of assets) hash.update(file).update(fs.readFileSync(path.join(root, file)));

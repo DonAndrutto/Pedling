@@ -49,15 +49,25 @@
 @media(orientation:landscape) and (max-height:480px) {
   .paged-reading .header-inner { column-gap:8px; }
 }
-.collection-menu { max-height:min(65dvh,440px); overflow-y:auto; overscroll-behavior:contain; }
+.collection-menu { width:min(34rem,calc(100vw - 2rem)); max-height:min(65dvh,440px); overflow-y:auto; overscroll-behavior:contain; }
 .collection-menu button, .volume-select { font-family:'Inter','Jomolhari',sans-serif; }
+.collection-menu button { font-size:1rem; line-height:1.9; text-wrap:pretty; overflow-wrap:anywhere; }
+#currentVolumeBtn { flex:1 1 0; min-width:0; padding:.3rem .8rem; }
+#tabBar [data-tab="INDEX"] { flex:0 0 auto; padding-inline:clamp(.85rem,4vw,2.5rem); }
+#volumeLabel { font:400 1.05rem/1.85 'Jomolhari',serif; overflow-wrap:anywhere; }
+@media (max-width:600px) {
+  #volumeLabel { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #volumeLabel { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
 .volume-select {
   max-width:100%; min-width:0; background:var(--bg-secondary); color:var(--text);
   border:1px solid var(--border); border-radius:var(--radius-sm); padding:.4rem .6rem;
 }
 .welcome-collections .volume-select { width:100%; padding:.7rem; font-size:1rem; }
 .split-pane-header .volume-select { flex:0 1 auto; width:7.5rem; }
-.index-volume summary [lang="bo"] { font:1.1rem/1.5 'Jomolhari',serif; margin-left:.4rem; }
+.index-volume summary [lang="bo"] { font:1.1rem/1.9 'Jomolhari',serif; overflow-wrap:anywhere; }
 .source-folio { display:none; }
 .with-source-folios .source-folio {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem; color:var(--text-muted);
@@ -73,8 +83,29 @@
   background:var(--bg); color:var(--text); padding:1em; border:1px solid var(--border); border-radius:var(--radius-md); }
 .volume-error button { color:var(--accent); background:transparent; border:0; cursor:pointer; text-decoration:underline; }
 .search-result { grid-template-columns:minmax(52px,auto) minmax(0,1fr); }
+.search-result-volume[lang="bo"] { font-family:'Inter','Jomolhari',sans-serif; }
 .lettering-link { color:inherit; text-decoration:none; }
 .lettering-link .source-art { max-width:100%; object-fit:contain; }
 .paged-reading .lettering-link .source-art {
   max-height:max(24px,calc(var(--page-height) - 2em));
 }
+
+#folioOptions[hidden] { display:none; }
+.flow-paragraph { text-align:start; margin:0 0 var(--sp-4); }
+:is(.content-area,.split-pane-body):not(.hide-tib) .flow-paragraph .block.has-tib {
+  display:inline; content-visibility:visible; contain:none;
+  margin:0; padding:0; text-align:inherit; animation:none;
+}
+.flow-paragraph .block .tib { display:inline; margin:0; white-space:normal; }
+.flow-paragraph .source-illustration { margin-block:var(--sp-3); }
+
+.flow-figure { margin:var(--sp-3) auto; text-align:center; }
+.flow-figure .source-illustration { margin:0; }
+.flow-caption { color:var(--text-muted); font:1rem/1.8 'Jomolhari',serif; }
+.flow-caption .source-blue { color:inherit; font-size:inherit; }
+
+/* A diagram sharing a printed leaf with prose remains at that leaf, with
+   room for the next words beside it. Image-only leaves keep full width. */
+.flow-inset { float:inline-end; clear:inline-end; max-width:48%; margin:.25em 0 .4em .65em; }
+.flow-inset .source-illustration { margin:0; }
+.flow-paragraph::after { content:""; display:block; clear:both; }

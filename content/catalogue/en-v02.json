@@ -7,7 +7,7 @@
     "v02-p0015": "Billowing Clouds of Blessings, a Prayer for Taking Refuge and Arousing the Mind of Awakening",
     "v02-p0023": "The Guru’s Direct Instructions in Five Stages",
     "v02-p0061": "The King’s Six Teachings, Direct Instructions from the Guru",
-    "v02-p0117": "The Heart of the Matter, the Guru’s Direct Instructions",
+    "v02-p0117": "The Heart of the Matter: The Guru’s Red Instructions to Mutik Tsenpo",
     "v02-p0131": "The Secret Yogic Exercises",
     "v02-p0135": "Essential Advice on Clearing Hindrances",
     "v02-p0137": "The Mirror of the Enlightened Mind, Questions and Answers on Deepening Practice and Clearing Hindrances",
@@ -27,7 +27,7 @@
     "v02-p0395": "Purifying Both Obscurations, the Empowerment Rite of Vajravidarana",
     "v02-p0419": "The Empowerment of the Boundless Blessings of the Guru",
     "v02-p0433": "A Shower of Accomplishments, Invoking Blessings",
-    "v02-p0439": "A Garland of Great Perfection Empowerments, the Root Empowerment Rite",
+    "v02-p0439": "A Garland of Great Completeness Empowerments, the Root Empowerment Rite",
     "v02-p0467": "The Jewel Lamp, an Empowerment Rite",
     "v02-p0483": "Billowing Clouds of Blessings, the Secret Empowerment Rite",
     "v02-p0499": "The Unsurpassed Innermost Secret Empowerment Rite of Yamantaka",
@@ -41,5 +41,8 @@
     "v02-p0603": "The Innermost Secret Net of Light, the Secret Practice of Amitayus",
     "v02-p0607": "An Auspicious Benediction",
     "v02-p0609": "Aspiration Prayer for Printing"
+  },
+  "editionNotes": {
+    "v02-p0117": "English translation by Sarah Harding · The Life and Revelations of Pema Lingpa, chapter 5"
   }
 }

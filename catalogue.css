@@ -45,6 +45,7 @@ h1 { margin:0; font:400 clamp(3.2rem,7vw,5.4rem)/1 'EB Garamond',Georgia,serif; 
 .titles { list-style:none; margin:0 1.65rem 1.3rem 5.1rem; padding:0; }
 .titles li { border-top:1px solid var(--line); }
 .text-link { text-decoration:none; padding:.8rem 0; scroll-margin-top:4.5rem; }
+.edition-note { display:block; margin-top:.3rem; font:500 .78rem/1.5 Inter,sans-serif; }
 .text-link .english { color:var(--muted); }
 @media (hover:hover) {
   .volume summary:hover, .text-link:hover, .text-link:hover .english, .reader-link:hover { color:var(--accent); }

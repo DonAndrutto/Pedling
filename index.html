@@ -2324,9 +2324,12 @@
       <button type="button" class="tab-btn active" id="currentVolumeBtn" onclick="toggleCollectionMenu()" aria-controls="collectionMenu" aria-expanded="false">
         <span id="volumeLabel" lang="bo"></span>
       </button>
-      <button class="tab-btn" data-tab="INDEX" onclick="toggleIndex()" aria-expanded="false" aria-controls="indexPanel">
+      <button class="tab-btn" data-tab="INDEX" onclick="toggleReaderPanel('INDEX')" aria-expanded="false" aria-controls="indexList">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span data-i18n="tabIndex">Index</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="OFFLINE" onclick="toggleReaderPanel('OFFLINE')" aria-expanded="false" aria-controls="offlineDownloads">
+        Offline reading<span id="offlinePercent" hidden></span>
       </button>
       <span class="tab-indicator" id="tabIndicator"></span>
     </div>
@@ -2339,11 +2342,12 @@
     <div id="searchResults"></div>
   </section>
 
-  <div class="index-backdrop" id="indexBackdrop" onclick="toggleIndex()"></div>
+  <div class="index-backdrop" id="indexBackdrop" onclick="closeIndex()"></div>
   <div class="index-panel" id="indexPanel" inert>
-    <section class="offline-downloads" aria-labelledby="offlineHeading">
+    <section id="offlineDownloads" class="offline-downloads" hidden aria-labelledby="offlineHeading">
       <h2 id="offlineHeading">Offline reading</h2>
       <p id="offlineStatus" role="status">Checking available downloads…</p>
+      <progress id="offlineProgress" aria-label="Download progress" hidden></progress>
       <div class="offline-controls">
         <select id="offlineVolume" class="volume-select" aria-label="Offline download" aria-describedby="offlineSize" disabled><option>Choose a download</option></select>
         <button id="offlineSave" type="button" class="split-ctrl-btn" disabled>Download</button>

@@ -1,9 +1,9 @@
 {
   "volume": "v06",
-  "subject": "The Compendium of Samantabhadra’s Enlightened Intent, a Great Perfection cycle, lower part",
+  "subject": "The Synthesis of the Entire Wisdom Mind of Samantabhadra, a Great Completeness cycle, lower part",
   "titles": {
     "v06-p0001": "Table of Contents",
-    "v06-p0005": "An Illuminating Lamp, Guidance on the Essential Meaning Composed by Pema",
+    "v06-p0005": "Guidance Towards the Essence - Illuminating Lamp (Nyingpo Döntri)",
     "v06-p0031": "The Mirror of Essential Points of Practice, a Guide Based on Experience",
     "v06-p0037": "The Precious Wheel, the Unelaborate Secret Empowerment",
     "v06-p0055": "A Compendium for Examining the Signs of a Dakini",
@@ -25,14 +25,14 @@
     "v06-p0283": "The Precious Net of Light, a Tantra of Direct Introduction",
     "v06-p0299": "A Garland of Pearls, a Supplement on Direct Introduction in Six Chapters",
     "v06-p0313": "An Illuminating Lamp, Instructions for the Dark Retreat",
-    "v06-p0323": "The Heart of the Sun, Practical Instructions for Directly Confronting the Nature of Mind",
+    "v06-p0323": "The Essence of the Sun, Practical Instructions for Direct Introduction",
     "v06-p0341": "The Tantra of the Only Child of All the Buddhas",
     "v06-p0359": "The Wish-Fulfilling Jewel, Practical Instructions on Liberation through Wearing",
     "v06-p0379": "The Sun and Moon Amulet, Examining the Signs of Death and Ransoming Life",
-    "v06-p0399": "The Vajra Hook, Instructions on the Transference of Consciousness",
+    "v06-p0399": "Vajra Hook, Instructions on the Transference of Consciousness",
     "v06-p0407": "Reliable Signs of Attaining Fruition",
     "v06-p0413": "Garab Dorje’s Practice of Relics, a Supplement to the Secret Instructions",
-    "v06-p0417": "The Precious Gathering of Secrets, the Practice of Immortal Life",
+    "v06-p0417": "The Precious Secret Gathering, the Practice of Immortal Life",
     "v06-p0421": "Vanquishing the Illness of the Afflictions, the Practice of Parnashavari as a Supplement to the Secret Instructions",
     "v06-p0427": "A Drop of Nectar, Medical Pith Instructions Supplementing the Secret Instructions",
     "v06-p0433": "The Secret Key to the Channels and Winds",
@@ -40,12 +40,15 @@
     "v06-p0447": "Extracting the Essence of Medicinal Nectar",
     "v06-p0453": "The Practice of Dorje Yudronma",
     "v06-p0457": "An Offering and Exhortation to the Three Guardians, Pehar, the Tsen, and the Naga",
-    "v06-p0471": "A Garland of Wish-Fulfilling Jewels, the Treasure Revealer’s Account of the Discovery of the Compendium of Samantabhadra’s Enlightened Intent",
-    "v06-p0481": "Billowing Clouds of Blessings, a Liturgy of the Compendium of Samantabhadra’s Enlightened Intent",
+    "v06-p0471": "A Garland of Wish-Fulfilling Jewels, the Treasure Revealer’s Account of the Discovery of the Synthesis of the Entire Wisdom Mind of Samantabhadra",
+    "v06-p0481": "Billowing Clouds of Blessings, a Liturgy of the Synthesis of the Entire Wisdom Mind of Samantabhadra",
     "v06-p0487": "The Treasure Revealer’s Preliminary Liturgy for Guidance on the Essential Meaning",
     "v06-p0493": "A Prayer for the Secret Empowerment",
     "v06-p0497": "Guru Yoga by Pema Lingpa",
-    "v06-p0503": "The Dakinis’ Secret Words, Essential Pith Instructions for Practicing An Illuminating Lamp, the Guide to the Essential Meaning",
+    "v06-p0503": "The Secret Whispers of the Dakinis",
     "v06-p0635": "Aspiration Prayer for Printing"
+  },
+  "editionNotes": {
+    "v06-p0503": "English translation by Andrzej R. Rybszleger · Revised edition 1.2.5"
   }
 }

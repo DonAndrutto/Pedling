@@ -261,6 +261,8 @@ function startOfflineSupport() {
   const workers = navigator.serviceWorker;
   const names = new Map([['all', 'Entire collection'], ...VOLUMES.map(v => [v.id, 'Volume ' + tabLabel(v.id)])]);
   const formatSize = n => (n / 1000000).toLocaleString('en', {maximumFractionDigits:1}) + ' MB';
+  const meter = document.getElementById('offlineProgress');
+  const percent = document.getElementById('offlinePercent');
   let inventory, progress, failed;
   function render() {
     if (!inventory) return;
@@ -272,7 +274,11 @@ function startOfflineSupport() {
       failed === select.value ? 'Retry download' : choice?.older ? 'Update download' : 'Download';
     details.textContent = selected ? formatSize(choice.bytes) + ' including reader, fonts and images' +
       (choice.remaining < choice.bytes ? ' · ' + formatSize(choice.remaining) + ' to download' : '') : '';
+    meter.hidden = percent.hidden = !progress;
     if (progress) {
+      meter.max = progress.total || 1;
+      meter.value = progress.done;
+      percent.textContent = Math.floor(100 * meter.position) + '%';
       status.textContent = 'Downloading ' + names.get(progress.id).toLowerCase() + ' · ' +
         formatSize(progress.done) + ' of ' + formatSize(progress.total);
     } else if (failed) {
@@ -280,7 +286,7 @@ function startOfflineSupport() {
     } else {
       const count = inventory.savedCount + inventory.olderCount;
       status.textContent = count === VOLUMES.length ? 'All 32 volumes are available offline.' :
-        count ? count + ' of 32 volumes available offline.' : 'Choose what to save for offline reading.';
+        count ? count + ' of 32 volumes available offline.' : 'No volumes saved on this device. Choose a volume or the entire collection, then select Download.';
       if (inventory.olderCount) status.textContent += ' Updates available for ' + inventory.olderCount + '.';
     }
   }

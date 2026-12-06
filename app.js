@@ -404,22 +404,30 @@ async function switchTab(tab, opts = {}) {
 // INDEX
 // ══════════════════════════════════════════════════════
 
-function toggleIndex() {
+function toggleReaderPanel(tab) {
+  const button = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+  const wasOpen = button.getAttribute('aria-expanded') === 'true';
+  closeIndex();
+  if (wasOpen) return;
   closeSearch();
+  closeCollectionMenu();
   closeHelp(false);
+  const index = tab === 'INDEX';
+  document.getElementById('indexList').hidden = !index;
+  document.getElementById('offlineDownloads').hidden = index;
   const panel = document.getElementById('indexPanel');
-  const open = !panel.classList.contains('open');
-  if (open) {
+  panel.classList.add('open');
+  panel.inert = false;
+  panel.scrollTop = 0;
+  document.getElementById('indexBackdrop').classList.add('open');
+  document.getElementById('currentVolumeBtn').classList.remove('active');
+  button.classList.add('active');
+  button.setAttribute('aria-expanded', 'true');
+  if (index) {
     indexExpanded[state.activeTab] = true;
     renderIndex();
+    queueIndexLocationUpdate(true);
   }
-  panel.classList.toggle('open', open);
-  panel.inert = !open;
-  document.getElementById('indexBackdrop').classList.toggle('open', open);
-  const btn = document.querySelector('.tab-btn[data-tab="INDEX"]');
-  btn.classList.toggle('active', open);
-  btn.setAttribute('aria-expanded', String(open));
-  if (open) queueIndexLocationUpdate(true);
   updateTabIndicator();
 }
 
@@ -428,9 +436,12 @@ function closeIndex() {
   panel.classList.remove('open');
   panel.inert = true;
   document.getElementById('indexBackdrop').classList.remove('open');
-  const btn = document.querySelector('.tab-btn[data-tab="INDEX"]');
-  btn.classList.remove('active');
-  btn.setAttribute('aria-expanded', 'false');
+  for (const tab of ['INDEX', 'OFFLINE']) {
+    const button = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+    button.classList.remove('active');
+    button.setAttribute('aria-expanded', 'false');
+  }
+  document.getElementById('currentVolumeBtn').classList.add('active');
   updateTabIndicator();
 }
 
@@ -506,7 +517,7 @@ function updateIndexLocation(force = false) {
     group.classList.toggle('has-current', group.dataset.volume === state.activeTab && sectionIdx >= 0);
   });
   const panel = document.getElementById('indexPanel');
-  if (currentRow && panel.classList.contains('open') && currentRow.closest('details').open) {
+  if (currentRow && !document.getElementById('indexList').hidden && panel.classList.contains('open') && currentRow.closest('details').open) {
     // Move only the index's own scroll position; never move the reading page.
     const row = currentRow.getBoundingClientRect(), bounds = panel.getBoundingClientRect();
     if (row.top < bounds.top + 8) panel.scrollTop += row.top - bounds.top - 8;
@@ -1793,7 +1804,11 @@ document.addEventListener('keydown', e => {
   if (introOpen) { e.preventDefault(); closeIntro(); return; }
   if (helpOpen) { e.preventDefault(); closeHelp(); return; }
   if (document.getElementById('indexPanel').classList.contains('open')) {
-    e.preventDefault(); closeIndex(); document.querySelector('[data-tab="INDEX"]').focus(); return;
+    e.preventDefault();
+    const button = document.querySelector('.tab-btn.active');
+    closeIndex();
+    button?.focus();
+    return;
   }
   closeLangMenu();
 });
@@ -2187,7 +2202,7 @@ const INTRO_L10N = {
         "p": "Choose a volume from the title menu. Open **Index**, expand a volume, and select a heading to begin reading there. Search covers all 32 volumes online and the volumes available on your device offline. Each volume remembers your last reading position."
       },
       {
-        "p": "Open **Catalogue** beside **Introduction** to browse Tibetan titles with optional English translations. For offline reading, open **Index** and choose a volume or the entire collection. Each download shows its size and includes the artwork."
+        "p": "Open **Catalogue** beside **Introduction** to browse Tibetan titles with optional English translations. Open **Offline reading** and choose a volume or the entire collection. Each download shows its size and includes the artwork."
       },
       {
         "p": "Choose **Continuous text** in Settings to read across the printed folios. Choose **Source folios** to see the original page divisions. **Folio labels** shows the page number and marginal text in that view."

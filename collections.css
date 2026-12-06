@@ -40,6 +40,8 @@
 .loading-text { font:14px/1.6 'Inter',sans-serif; color:var(--text-muted); padding:32px 0; text-align:center; }
 .paged-reading .content-area { touch-action:none; }
 .offline-downloads { max-width:56rem; margin:auto; padding:.8rem 1rem; font:.8rem/1.5 Inter,sans-serif; }
+#offlineProgress { width:min(100%, 24rem); accent-color:var(--accent); }
+#offlinePercent { font-variant-numeric:tabular-nums; }
 .offline-downloads h2 { font:600 .9rem/1.5 Inter,sans-serif; color:var(--text); }
 .offline-downloads p { color:var(--text-muted); }
 .offline-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem 0; }
@@ -58,7 +60,7 @@
 .collection-menu button, .volume-select { font-family:'Inter','Jomolhari',sans-serif; }
 .collection-menu button { font-size:1rem; line-height:1.9; text-wrap:pretty; overflow-wrap:anywhere; }
 #currentVolumeBtn { flex:1 1 0; min-width:0; padding:.3rem .8rem; }
-#tabBar [data-tab="INDEX"] { flex:0 0 auto; padding-inline:clamp(.85rem,4vw,2.5rem); }
+#tabBar :is([data-tab="INDEX"], [data-tab="OFFLINE"]) { flex:0 0 auto; padding-inline:clamp(.85rem,4vw,2.5rem); }
 .catalogue-link { text-decoration:none; }
 .header-lead { display:flex; align-items:center; gap:.35rem; }
 .header-lead .intro-btn { min-height:26px; line-height:1.3; }

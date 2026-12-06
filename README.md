@@ -4,7 +4,7 @@ Read the 32 numbered Tibetan volumes of the collected termas of Pema Lingpa. The
 
 ## Reading
 
-The [bilingual catalogue](https://donandrutto.github.io/Pedling/catalogue.html) lists the subjects of all 32 volumes and their 1,112 indexed titles. Select **Catalogue** beside **Introduction**, or **Browse the catalogue** inside the introduction, to return to the current volume. Select a title in either language to open its first folio. **Show English** controls the working translations of both subjects and titles and remembers your preference.
+The [bilingual catalogue](https://donandrutto.github.io/Pedling/catalogue.html) lists the subjects of all 32 volumes and their 1,112 indexed titles. Select **Catalogue** beside **Introduction**, or **Browse the catalogue** inside the introduction, to return to the current volume. Select a title in either language to open its first folio. **Show English** controls English subjects, titles and edition notes and remembers your preference.
 
 Choose a volume by number, Tibetan letter and subject. The short descriptions give the teaching cycles and their divisions. The opening catalogue in each volume preserves the full printed description and any named revelation sites. The **Index** and the split-screen selectors use the Tibetan title where the source supplies one. The index contains 1,112 sections, of which 1,038 are linked from the printed opening catalogues. The Nga catalogue records one work whose exemplar was unavailable. Search looks across all 32 volumes online.
 
@@ -12,7 +12,7 @@ Choose a volume by number, Tibetan letter and subject. The short descriptions gi
 
 The reader keeps a place in each volume. Use scrolling, automatic scrolling, or page turning, adjust the type size, switch theme, enter fullscreen, or read two texts side by side. Select an illustration or hand-lettered excerpt to enlarge it.
 
-For offline reading, open **Index** and choose an individual volume or the entire collection. The reader shows the size before you download and displays progress. Each volume download includes its text and artwork, the fonts and the bilingual catalogue. Offline search covers the volumes saved on your device.
+After opening the reader from your desktop shortcut or browser, select **Offline reading** beside **Index**. Choose an individual volume or the entire collection, then select **Download**. The reader shows the size before you download and displays progress. Each volume download includes its text and artwork, the fonts and the bilingual catalogue. Offline search covers the volumes saved on your device.
 
 ## Text and images
 
@@ -51,6 +51,6 @@ npm run build
 
 The verifier checks physical page order, index targets, catalogue links and artwork references. With the source PDFs and positioned extraction it also verifies source checksums and compares non-whitespace character counts for every page’s body and margins.
 
-Edit English subjects and titles in `content/catalogue/en-v01.json` through `en-v32.json`. Each English title is keyed to its opening folio. Run `npm run build` to check coverage against the Tibetan index, verify the reader destinations and regenerate `catalogue.html` and the offline edition.
+Edit English subjects and titles in `content/catalogue/en-v01.json` through `en-v32.json`. For identified translations, the optional `editionNotes` map records the English edition or the translated sections. Each English title is keyed to its opening folio. Run `npm run build` to check coverage against the Tibetan index, verify the reader destinations and regenerate `catalogue.html` and the offline edition.
 
 Reader typography and controls derive from [DonAndrutto/Ewam at 6fe44c8](https://github.com/DonAndrutto/Ewam/tree/6fe44c8a5862103379443bae995e73b579e0efcf). Font notices accompany the bundled reader fonts in `assets/fonts/`.

@@ -36,6 +36,10 @@ async function main() {
         texts:Array.from(volume.index, entry => ['./#' + entry.bid, entry.title, en.titles[entry.bid]])
       });
     }
+    const whispers = page.locator('a[href="./#v06-p0503"]');
+    assert.equal(await whispers.locator('[lang=en]').textContent(), 'The Secret Whispers of the Dakinis');
+    assert.match(await whispers.locator('.edition-note').textContent(), /English translation by Andrzej/);
+    assert.match(await page.locator('a[href="./#v23-p0397"] .edition-note').textContent(), /Sections translated/);
     const english = page.getByRole('checkbox', {name:'Show English'});
     assert.equal(await english.isChecked(), true);
     await page.getByRole('combobox', {name:'Volume'}).selectOption('v31');

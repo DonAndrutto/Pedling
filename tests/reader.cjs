@@ -83,7 +83,7 @@ async function main() {
     await page.getByRole('button', {name:'Proceed to the Text'}).click();
     await page.waitForFunction(tab => state.activeTab === tab, volumes[1].id);
     assert.equal(await page.locator('#contentArea .tib').first().isVisible(), true);
-    await page.getByRole('button', {name:'Index',exact:true}).click();
+    await page.getByRole('button', {name:'Offline reading',exact:true}).click();
     const choices = page.getByRole('combobox', {name:'Offline download'});
     assert.match(await choices.locator('option[value=all]').textContent(), /Entire collection · [\d.,]+ MB/);
     await choices.selectOption('v22');
@@ -115,6 +115,8 @@ async function main() {
     await single.close();
     await context.setOffline(false);
     console.log('Verified opt-in defaults, per-volume sizes, resumable single-volume download, shared artwork and partial offline search.');
+    await page.getByRole('button', {name:'Index',exact:true}).click();
+    assert.equal(await choices.isVisible(), false);
     assert.equal(await page.locator('#indexList details').count(), 32);
     const group = page.locator('#indexList details[data-volume="' + last.id + '"]');
     await group.locator('summary').click();
@@ -155,12 +157,17 @@ async function main() {
     assert.equal(await page.locator('#splitVolumeA').inputValue(),volumes[3].id);
     await page.locator('#btnSplitClose').click();
     console.log('Verified online index, cross-volume search, reader controls, and split panes.');
-    await page.getByRole('button', {name:'Index',exact:true}).click();
+    await page.getByRole('button', {name:'Offline reading',exact:true}).click();
     await choices.selectOption('all');
     assert.match(await page.locator('#offlineSize').textContent(), /to download/);
     await page.locator('#offlineSave').click();
+    await page.locator('#offlineProgress').waitFor({state:'visible'});
+    await page.locator('[data-tab=OFFLINE]').click();
+    assert.match(await page.locator('#offlinePercent').innerText(), /^\d+%$/);
+    await page.locator('[data-tab=OFFLINE]').click();
     await page.waitForFunction(() => document.getElementById('offlineStatus').textContent.includes('All 32 volumes'), null, {timeout:300000});
-    await page.getByRole('button', {name:'Index',exact:true}).click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('[data-tab=OFFLINE]').evaluate(button => button === document.activeElement), true);
     await page.evaluate(() => rememberPosition());
     await context.setOffline(true);
     await page.reload();
